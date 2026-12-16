@@ -1169,8 +1169,18 @@ function cfgGlobalnyZastosuj() {
     .then(function(r) { return r.ok ? r.json() : null; })
     .then(function(c) {
       if (!c || typeof c !== 'object') return;
-      const u = String(c.serverUrl || '').trim(), k = String(c.apiKey || '').trim(), x = String(c.excelFileName || '').trim();
-      if (u && !/^https:\/\/script\.google\.com\/(?:a\/macros\/[^\/]+|macros)\/s\/[\w-]+\/exec$/.test(u)) { console.warn('config.json: nieprawidłowy serverUrl — pominięto'); return; }
+      let u = String(c.serverUrl || '').trim(), k = String(c.apiKey || '').trim(), x = String(c.excelFileName || '').trim();
+      u = u.replace(/\/+$/, '').split('?')[0];
+      if (u && /\/dev$/.test(u)) {
+        console.warn('config.json: serverUrl to link "Wdrożenia testowego" (/dev) — działa tylko na Twoim koncie Google. Potrzebny jest link z Wdróż → Nowe wdrożenie → aplikacja internetowa (kończy się na /exec).');
+        try { toast('⚠️ config.json: to link testowy (/dev) — wklej link z "Nowe wdrożenie" (kończy się na /exec)'); } catch(e) {}
+        return;
+      }
+      if (u && !/^https:\/\/script\.google\.com\/(?:a\/macros\/[^\/]+|macros)\/s\/[\w-]+\/exec$/.test(u)) {
+        console.warn('config.json: nieprawidłowy serverUrl — pominięto:', u);
+        try { toast('⚠️ config.json: nieprawidłowy adres serwera — sprawdź serverUrl'); } catch(e) {}
+        return;
+      }
       const hash = JSON.stringify([u, k, x]);
       if (localStorage.getItem('cfgHash') === hash) return;   // ta wersja pliku już zastosowana
       const stary = localStorage.getItem('serverUrl') || '';
@@ -9539,9 +9549,18 @@ function show(){
 }
 function next(){ i++; if(i>=STEPS.length){ closeTour(); return; } show(); }
 function prev(){ i=Math.max(0,i-1); show(); }
-function ppDemoAutoKod(){
+function ppDemoAutoKod(attempt){
+  attempt=attempt||0;
   try{
     if(typeof call!=='function') return;
+    var url=''; try{ url=localStorage.getItem('serverUrl')||''; }catch(e){}
+    if(!url){
+      // config.json (lub ręczne ustawienie serwera) jeszcze się nie załadowało — spróbuj ponownie za chwilę
+      if(attempt<8){ setTimeout(function(){ ppDemoAutoKod(attempt+1); },800); return; }
+      var inp0=document.getElementById('authKod');
+      if(inp0 && !inp0.value){ try{ toast('⚠️ Brak adresu serwera (config.json) — poproś o pomoc'); }catch(e){} }
+      return;
+    }
     call({demoKod:'1'},12000).then(function(r){
       if(r && r.ok && r.kod){
         var tries=0;
@@ -9550,7 +9569,13 @@ function ppDemoAutoKod(){
           if(inp && !inp.value){ inp.value=(typeof fmtKod==='function')?fmtKod(r.kod):r.kod; }
           if(inp || ++tries>60) clearInterval(iv);
         },250);
+      } else if(attempt<3){
+        setTimeout(function(){ ppDemoAutoKod(attempt+1); },1500);
+      } else {
+        try{ toast('⚠️ Nie udało się pobrać kodu automatycznie — sprawdź połączenie z serwerem'); }catch(e){}
       }
+    }).catch(function(){
+      if(attempt<3) setTimeout(function(){ ppDemoAutoKod(attempt+1); },1500);
     });
   }catch(e){}
 }
