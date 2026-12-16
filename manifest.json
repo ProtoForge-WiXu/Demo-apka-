@@ -1,0 +1,29 @@
+{
+  "name": "Twoja nazwa firmy Protokoly",
+  "short_name": "Twoja nazwa firmy",
+  "description": "Protokoly przeglądów instalacji ppoż",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0f1117",
+  "theme_color": "#ea580c",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": [
+    "business",
+    "utilities"
+  ],
+  "lang": "pl"
+}

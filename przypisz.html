@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f1218">
+<title>Przypisywanie protokołów — Twoja nazwa firmy</title>
+<style>
+:root{--bg:#0f1218;--surface:#1a1f2b;--surface2:#232a38;--border:#2e3646;--text:#e8ecf3;--muted:#8b95a7;--red:#e8380d;--green:#2ecc71;--orange:#f39c12;--blue:#6495ed}
+@media (prefers-color-scheme: light){:root{--bg:#f3f5f9;--surface:#ffffff;--surface2:#eef1f6;--border:#d5dbe6;--text:#1c2230;--muted:#5d6879}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:15px;-webkit-tap-highlight-color:transparent}
+body{padding:env(safe-area-inset-top) 0 calc(76px + env(safe-area-inset-bottom)) 0}
+.top{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--border);padding:10px 12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.top h1{font-size:18px;margin:0;font-weight:800}
+.top a{color:var(--blue);text-decoration:none;font-weight:700;font-size:14px}
+.chip{font-size:12px;color:var(--muted);margin-left:auto;text-align:right;line-height:1.3}
+.banner{margin:10px 12px 0;padding:10px 12px;border-radius:10px;font-size:13px;line-height:1.5;border:1px solid var(--border);background:var(--surface)}
+.banner.warn{border-color:rgba(243,156,18,.5);background:rgba(243,156,18,.08)}
+.banner.err{border-color:rgba(232,56,13,.5);background:rgba(232,56,13,.08)}
+.tabs{display:none;margin:10px 12px 0;gap:8px}
+.tabs button{flex:1;padding:10px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-weight:700;font-size:14px}
+.tabs button.on{background:var(--red);border-color:var(--red);color:#fff}
+.grid{display:grid;grid-template-columns:1.2fr 1fr;gap:12px;padding:12px}
+.pane{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:12px;min-width:0}
+.pane h2{margin:0 0 8px;font-size:13px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);font-weight:800}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+input[type=search],input[type=text]{width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:15px;outline:none}
+input[type=search]:focus,input[type=text]:focus{border-color:var(--blue)}
+.seg{display:flex;gap:6px;margin:8px 0;flex-wrap:wrap}
+.seg button{padding:7px 11px;border-radius:999px;border:1px solid var(--border);background:var(--surface2);color:var(--text);font-size:13px;font-weight:700}
+.seg button.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn{padding:10px 14px;border-radius:10px;border:1px solid var(--border);background:var(--surface2);color:var(--text);font-weight:700;font-size:14px;cursor:pointer}
+.btn.red{background:var(--red);border-color:var(--red);color:#fff}
+.btn.sm{padding:6px 10px;font-size:12px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.list{margin-top:6px;max-height:62vh;overflow:auto;border-radius:10px}
+.it{display:flex;gap:10px;align-items:flex-start;padding:9px 8px;border-bottom:1px solid var(--border);cursor:pointer;user-select:none}
+.it:last-child{border-bottom:0}
+.it.sel{background:rgba(100,149,237,.16)}
+.it input{margin-top:3px;width:18px;height:18px;flex:none}
+.nm{flex:1;min-width:0;word-break:break-word;line-height:1.35}
+.badge{font-size:11px;font-weight:800;border-radius:6px;padding:2px 7px;white-space:nowrap;background:var(--surface2);color:var(--muted)}
+.badge.kat{background:rgba(46,204,113,.15);color:var(--green)}
+.badge.dup{background:rgba(243,156,18,.18);color:var(--orange)}
+.badge.off{background:rgba(232,56,13,.15);color:var(--red)}
+.folder{border:1px solid var(--border);border-radius:12px;margin-bottom:10px;background:var(--bg);overflow:hidden}
+.folder.over{outline:2px dashed var(--green);background:rgba(46,204,113,.08)}
+.fh{display:flex;gap:8px;align-items:center;padding:10px;cursor:pointer}
+.fh .fn{flex:1;font-weight:800;word-break:break-word}
+.fb{padding:0 6px 8px}
+.empty{color:var(--muted);font-size:13px;padding:14px 6px;text-align:center}
+.drop-bez{border:2px dashed var(--border);border-radius:12px;padding:12px;text-align:center;color:var(--muted);font-size:13px;margin-bottom:10px}
+.drop-bez.over{border-color:var(--orange);color:var(--orange);background:rgba(243,156,18,.08)}
+.sug{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}
+.sug button{padding:7px 10px;border-radius:10px;border:1px dashed var(--blue);background:transparent;color:var(--blue);font-size:12px;font-weight:700;text-align:left}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--surface);border-top:1px solid var(--border);padding:10px 12px calc(10px + env(safe-area-inset-bottom));display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.bar .cnt{font-size:13px;color:var(--muted);margin-right:auto}
+.modal{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;padding:16px}
+.modal .box{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:16px;width:100%;max-width:440px;max-height:88vh;overflow:auto}
+.modal h3{margin:0 0 8px;font-size:17px}
+.pick{display:block;width:100%;text-align:left;margin:6px 0}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:88px;z-index:60;background:var(--surface2);border:1px solid var(--border);padding:10px 14px;border-radius:10px;font-size:14px;max-width:90vw}
+@media (max-width:860px){
+  .grid{grid-template-columns:1fr}
+  .tabs{display:flex}
+  body.t-obj #paneKat,body.t-kat #paneObj{display:none}
+}
+</style>
+</head>
+<body>
+<div class="top">
+  <a href="index.html">← Twoja nazwa firmy</a>
+  <h1>🧩 Przypisywanie protokołów</h1>
+  <div class="chip" id="who">…</div>
+</div>
+<div id="banner"></div>
+<div class="banner" id="info">Tu są protokoły, których nazwa obiektu <b>nie występuje na liście obiektów (_OBIEKTY)</b>, więc nie pokazują się w Biurze i Panelu. Wybierz właściwy obiekt — w arkuszu zmieni się tylko nazwa w tym wierszu protokołu (stara nazwa zostaje w notatce komórki). Każda zmiana ma wpis w dzienniku i można ją cofnąć.</div>
+<div style="padding:12px">
+  <section class="pane">
+    <h2>Protokoły bez obiektu <span id="cnt"></span></h2>
+    <input type="search" id="q" placeholder="Szukaj nazwy…" autocomplete="off">
+    <div class="row" style="margin:8px 0"><button class="btn sm" id="selVis">Zaznacz widoczne</button><button class="btn sm" id="selNone">Wyczyść zaznaczenie</button><button class="btn sm" id="reload">↻ Odśwież</button></div>
+    <div class="list" id="list" style="max-height:none"></div>
+  </section>
+</div>
+<div class="bar">
+  <div class="cnt" id="selCnt">Zaznaczono: 0</div>
+  <button class="btn" id="undoBtn" disabled>↩ Cofnij ostatnią</button>
+  <button class="btn red" id="goBtn" disabled>🧩 Przypisz do obiektu…</button>
+</div>
+<script>
+(function(){
+'use strict';
+var LS=window.localStorage, SEL=new Set(), DATA=null, Q='', BUSY=false, CAN=null;
+function $(id){ return document.getElementById(id); }
+function el(tag,cls,txt){ var e=document.createElement(tag); if(cls) e.className=cls; if(txt!=null) e.textContent=txt; return e; }
+function norm(s){ return String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/ł/g,'l').replace(/Ł/g,'L').toLowerCase(); }
+function auth(){ try{ return JSON.parse(LS.getItem('pp_auth')||'null')||{}; }catch(e){ return {}; } }
+function toast(m){ var t=el('div','toast',m); document.body.appendChild(t); setTimeout(function(){ t.remove(); },4200); }
+var JPERR=null;
+function jpDiag(url){ if(!url||!window.fetch) return Promise.resolve(''); return fetch(url,{cache:'no-store'}).then(function(r){ return r.text().then(function(t){ return 'HTTP '+r.status+' · '+(r.headers.get('content-type')||'?')+' · '+t.replace(/\s+/g,' ').slice(0,260); }); }).catch(function(e){ return 'odczyt odpowiedzi nieudany: '+e; }); }
+function jp(params,ms){
+  return new Promise(function(resolve){
+    var url=(LS.getItem('serverUrl')||'').split('?')[0]; if(!url){ resolve({ok:0,powod:'brak_adresu'}); return; }
+    var a=auth(), cb='cb_asg_'+Date.now()+'_'+Math.floor(Math.random()*1e6), done=false, s=document.createElement('script'), tm;
+    function fin(v){ if(done) return; done=true; clearTimeout(tm); try{ delete window[cb]; }catch(e){ window[cb]=undefined; } if(s.parentNode) s.parentNode.removeChild(s); resolve(v); }
+    var t0=Date.now(); tm=setTimeout(function(){ JPERR={url:s.src,why:'brak odpowiedzi po '+Math.round((Date.now()-t0)/1000)+' s',ms:Date.now()-t0}; fin(null); },ms||15000); window[cb]=function(r){ fin(r||null); }; s.onerror=function(){ JPERR={url:s.src,why:'przeglądarka nie załadowała odpowiedzi serwera (błąd sieci/adresu) po '+(Date.now()-t0)+' ms',ms:Date.now()-t0}; fin(null); };
+    var q=Object.keys(params).map(function(k){ return encodeURIComponent(k)+'='+encodeURIComponent(params[k]); }).join('&');
+    if(a.tok) q+='&_pid='+encodeURIComponent(a.pid)+'&_tok='+encodeURIComponent(a.tok);
+    s.src=url+'?'+q+'&callback='+cb; document.body.appendChild(s);
+  });
+}
+function big(op,payload){
+  var b64=btoa(unescape(encodeURIComponent(JSON.stringify(payload)))).replace(/\+/g,'-').replace(/\//g,'_');
+  var sid='g'+Date.now().toString(36)+Math.floor(Math.random()*1e6).toString(36), ch=[], i, p=Promise.resolve();
+  for(i=0;i<b64.length;i+=2800) ch.push(b64.slice(i,i+2800));
+  ch.forEach(function(c,k){ p=p.then(function(){ return jp({big:'chunk',bs:sid,bn:k,bd:c},20000).then(function(r){ if(r&&r.ok) return; if(r) throw r; return jp({big:'chunk',bs:sid,bn:k,bd:c},20000).then(function(r2){ if(r2&&r2.ok) return; if(r2) throw r2; return jpDiag(JPERR&&JPERR.url).then(function(t){ throw {powod:'siec',message:'siec: '+(JPERR?JPERR.why:'brak odpowiedzi')+' (porcja '+(k+1)+'/'+ch.length+'). Odpowiedź serwera: '+(t||'brak')}; }); }); }); }); });
+  return p.then(function(){ return jp({big:'commit',bs:sid,bk:ch.length,bo:op},90000); });
+}
+function banner(kind,msg){ var b=$('banner'); b.innerHTML=''; if(kind) b.appendChild(el('div','banner '+kind,msg)); }
+function key(g){ return g.typ+'\u0001'+g.surowa; }
+
+function load(){
+  $('who').textContent='ładowanie…';
+  return jp({asgGet:'1'},25000).then(function(r){
+    if(!r){ banner('err','Brak połączenia z serwerem.'); $('who').textContent='offline'; return; }
+    if(r.ok!==1){
+      CAN=false; DATA=null;
+      banner('warn', r.powod==='brak_autoryzacji' ? 'Brak dostępu. Zaloguj się w aplikacji Twoja nazwa firmy (ten sam telefon i przeglądarka), potem wróć tutaj.'
+        : r.powod==='brak_uprawnien' ? 'To narzędzie wymaga profilu administratora albo czasowej zgody nadanej przez administratora (Twoja nazwa firmy → Administracja → profile → „Zgoda na katalogi i przypisywanie”).'
+        : 'Nie udało się pobrać danych ('+(r.powod||'błąd')+').');
+      $('who').textContent=auth().nazwa||'brak dostępu'; render(); return;
+    }
+    CAN=true; DATA=r; banner(null); $('who').textContent=(auth().nazwa||'administrator')+' · zapis'; render();
+  });
+}
+// podobieństwo nazw (wspólne słowa) — podpowiedzi
+function tokens(s){ return norm(s).split(/[^a-z0-9]+/).filter(function(t){ return t.length>=3; }); }
+function suggest(g){
+  var tg=tokens(g.obiekt); if(!tg.length) return [];
+  var sc=[];
+  DATA.obiekty.forEach(function(o){
+    if(String(o.typ).toUpperCase()!==String(g.typ).toUpperCase()) return;
+    var to=tokens(o.obiekt), common=0; tg.forEach(function(t){ if(to.indexOf(t)>=0) common++; });
+    if(common){ sc.push({o:o,s:common/Math.max(tg.length,to.length)}); }
+  });
+  sc.sort(function(a,b){ return b.s-a.s; }); return sc.slice(0,3).filter(function(x){ return x.s>=0.34; }).map(function(x){ return x.o; });
+}
+function visible(){
+  if(!DATA) return [];
+  var toks=norm(Q).split(/\s+/).filter(Boolean);
+  return DATA.nieprzypisane.filter(function(g){ var n=norm(g.obiekt+' '+g.typ); return toks.every(function(t){ return n.indexOf(t)>=0; }); });
+}
+function render(){
+  var list=$('list'); list.innerHTML='';
+  if(!DATA){ updateBar(); return; }
+  $('cnt').textContent='('+DATA.nieprzypisane.length+' nazw · '+DATA.razem+' protokołów)';
+  var vis=visible();
+  if(!DATA.nieprzypisane.length){ list.appendChild(el('div','empty','✅ Wszystkie protokoły są przypisane do obiektów z listy.')); }
+  vis.forEach(function(g){
+    var it=el('div','it'+(SEL.has(key(g))?' sel':'')); var cb=document.createElement('input'); cb.type='checkbox'; cb.checked=SEL.has(key(g));
+    var nm=el('div','nm'); var t=el('div','',g.obiekt); t.style.fontWeight='700'; nm.appendChild(t);
+    var meta=el('div','',g.n+' '+(g.n===1?'protokół':(g.n<5?'protokoły':'protokołów'))+(g.ostatnia?' · ostatni '+g.ostatnia:'')); meta.style.cssText='font-size:12px;color:var(--muted);margin-top:2px'; nm.appendChild(meta);
+    var sg=suggest(g); if(sg.length){ var w=el('div','sug'); sg.forEach(function(o){ var b=el('button','','→ '+String(o.obiekt).replace(/\s*[\r\n]+\s*/g,' · ')); b.addEventListener('click',function(e){ e.stopPropagation(); SEL=new Set([key(g)]); updateBar(); confirmAssign(o); }); w.appendChild(b); }); nm.appendChild(w); }
+    it.appendChild(cb); it.appendChild(nm); it.appendChild(el('span','badge',g.typ));
+    function tgl(){ if(SEL.has(key(g))) SEL.delete(key(g)); else SEL.add(key(g)); render(); updateBar(); }
+    it.addEventListener('click',function(e){ if(e.target===cb) return; tgl(); }); cb.addEventListener('change',tgl);
+    list.appendChild(it);
+  });
+  updateBar();
+}
+function selected(){ return DATA? DATA.nieprzypisane.filter(function(g){ return SEL.has(key(g)); }):[]; }
+function updateBar(){
+  var s=selected(), n=s.reduce(function(a,g){ return a+g.n; },0);
+  $('selCnt').textContent='Zaznaczono: '+s.length+' nazw ('+n+' protokołów)';
+  $('goBtn').disabled=!(CAN&&s.length&&!BUSY); $('undoBtn').disabled=!(CAN&&DATA&&DATA.ostatni&&!BUSY);
+  $('undoBtn').title=DATA&&DATA.ostatni?(DATA.ostatni.opis+' · '+DATA.ostatni.kto):'';
+}
+function modal(build){
+  var m=el('div','modal'), box=el('div','box'); m.appendChild(box); document.body.appendChild(m);
+  m.addEventListener('click',function(e){ if(e.target===m) m.remove(); }); build(box,function(){ m.remove(); }); return m;
+}
+// wybór obiektu docelowego (tylko ten sam typ co zaznaczone protokoły)
+function openPick(){
+  var s=selected(); if(!s.length) return;
+  var typy={}; s.forEach(function(g){ typy[String(g.typ).toUpperCase()]=1; });
+  var tl=Object.keys(typy);
+  modal(function(box,close){
+    box.appendChild(el('h3','','Przypisz do obiektu'));
+    var info=el('div','',tl.length>1?'Zaznaczone protokoły mają różne typy ('+tl.join(', ')+') — pokazuję obiekty pasujące typem do każdego; przypisanie wykona się tylko tam, gdzie typ się zgadza.':'Typ instalacji: '+tl[0]); info.style.cssText='font-size:12px;color:var(--muted);margin-bottom:8px'; box.appendChild(info);
+    var q=document.createElement('input'); q.type='search'; q.placeholder='Szukaj obiektu…'; box.appendChild(q);
+    var lst=el('div',''); lst.style.cssText='margin-top:8px;max-height:50vh;overflow:auto'; box.appendChild(lst);
+    function fill(){
+      lst.innerHTML=''; var toks=norm(q.value).split(/\s+/).filter(Boolean), c=0;
+      DATA.obiekty.filter(function(o){ return tl.indexOf(String(o.typ).toUpperCase())>=0; }).forEach(function(o){
+        var n=norm(o.obiekt); if(!toks.every(function(t){ return n.indexOf(t)>=0; })) return; if(++c>60) return;
+        var b=el('button','btn pick',String(o.obiekt).replace(/\s*[\r\n]+\s*/g,' · ')+'  ['+o.typ+']'); b.addEventListener('click',function(){ close(); confirmAssign(o); }); lst.appendChild(b); });
+      if(!c) lst.appendChild(el('div','empty','Brak obiektów tego typu pasujących do wyszukiwania.'));
+    }
+    q.addEventListener('input',fill); fill();
+    var x=el('button','btn','Anuluj'); x.style.marginTop='10px'; x.addEventListener('click',close); box.appendChild(x);
+  });
+}
+function confirmAssign(o){
+  var s=selected(); if(!s.length) return;
+  var n=s.reduce(function(a,g){ return a+g.n; },0), nm=String(o.obiekt).replace(/\s*[\r\n]+\s*/g,' · ');
+  modal(function(box,close){
+    box.appendChild(el('h3','','Potwierdź przypisanie'));
+    var p=el('div','',n+' protokół(ów) z '+s.length+' nazw zostanie przypisanych do:'); p.style.marginBottom='6px'; box.appendChild(p);
+    var b=el('div','',nm); b.style.cssText='font-weight:800;margin-bottom:8px'; box.appendChild(b);
+    var l=el('div','',s.slice(0,6).map(function(g){ return '• '+g.obiekt; }).join('\n')+(s.length>6?'\n…':'')); l.style.cssText='font-size:12px;color:var(--muted);white-space:pre-wrap;margin-bottom:10px'; box.appendChild(l);
+    var row=el('div','row'); var no=el('button','btn','Anuluj'), yes=el('button','btn red','Przypisz'); row.appendChild(no); row.appendChild(yes); box.appendChild(row);
+    no.addEventListener('click',close); yes.addEventListener('click',function(){ close(); apply(o,s); });
+  });
+}
+function apply(o,s){
+  BUSY=true; updateBar(); toast('⏳ Zapisuję w arkuszu…');
+  var ops=s.map(function(g){ return {refs:g.refs,z:g.surowa,na:o.obiekt}; });
+  big('asg',{ops:ops}).then(function(r){
+    BUSY=false;
+    if(!r){ toast('Serwer nie odpowiedział na czas — odświeżam listę, sprawdź czy przypisanie weszło.'); updateBar(); load(); return; }
+    if(r.ok!==1){ toast(r.powod==='brak_uprawnien'?'Brak uprawnień (zgoda mogła wygasnąć).':'Nie udało się zapisać ('+(r.message?('błąd serwera: '+r.message):(r.powod||'nieznany błąd'))+'). Spróbuj ponownie.'); updateBar(); return; }
+    var pom=(r.pominiete||[]).length; SEL=new Set();
+    toast('✅ Przypisano '+r.zmieniono+' protokół(ów)'+(pom?' · pominięto '+pom+' (typ się nie zgadza lub wiersz zmieniony)':''));
+    load();
+  }).catch(function(x){ BUSY=false; updateBar(); toast('Nie udało się wysłać zmian ('+((x&&(x.message||x.powod))||'brak odpowiedzi serwera')+'). Nic nie zapisano.'); });
+}
+function undo(){
+  if(!DATA||!DATA.ostatni) return;
+  if(!confirm('Cofnąć ostatnie przypisanie?\n'+DATA.ostatni.opis+'\n'+DATA.ostatni.kto+' · '+DATA.ostatni.czas)) return;
+  BUSY=true; updateBar();
+  big('asg',{undo:DATA.ostatni.id}).then(function(r){
+    BUSY=false;
+    if(!r||r.ok!==1){ toast('Nie udało się cofnąć ('+((r&&r.powod)||'błąd')+').'); updateBar(); return; }
+    toast('↩ Cofnięto '+r.cofnieto+(r.pominiete?' · pominięto '+r.pominiete+' (nazwa zmieniona później)':'')); load();
+  });
+}
+$('q').addEventListener('input',function(){ Q=this.value; render(); });
+$('selVis').addEventListener('click',function(){ visible().forEach(function(g){ SEL.add(key(g)); }); render(); });
+$('selNone').addEventListener('click',function(){ SEL=new Set(); render(); });
+$('reload').addEventListener('click',function(){ load(); });
+$('goBtn').addEventListener('click',openPick);
+$('undoBtn').addEventListener('click',undo);
+load();
+})();
+</script>
+</body>
+</html>
