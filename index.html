@@ -9513,7 +9513,7 @@ function sigPdf(doc, data, cx, yBottom, maxW, maxH, left) {
 (function(){
 function nv(fn){ return function(){ try{ fn(); }catch(e){} }; }
 var STEPS=[
-  {sel:'#authGate #authPanelKod, #authBrand', title:'👋 Zaczynamy — ekran logowania', text:'To aplikacja na indywidualne, imienne konta — w prawdziwej firmie każda osoba dostaje własny, jednorazowy kod od administratora, który w każdej chwili może go odwołać. Swój kod startowy dostałeś/aś od nas — wpisz go tutaj i kliknij „Weryfikuj”. Jest też starszy, zapasowy sposób logowania wspólnym PIN-em (na wypadek awarii), ale na co dzień korzysta się z kodów indywidualnych, jak teraz.'},
+  {sel:'#authGate #authPanelKod, #authBrand', title:'👋 Zaczynamy — ekran logowania', text:'To aplikacja na indywidualne, imienne konta — w prawdziwej firmie każda osoba dostaje własny, jednorazowy kod od administratora, który w każdej chwili może go odwołać. Dla Ciebie taki kod wygenerował się już automatycznie i jest wpisany poniżej — po prostu kliknij „Weryfikuj”. Jest też starszy, zapasowy sposób logowania wspólnym PIN-em (na wypadek awarii), ale na co dzień korzysta się z kodów indywidualnych, jak teraz.'},
 
   // ===== NOWY PROTOKÓŁ =====
   {nav:nv(function(){ showScreen('nowy'); }), sel:'#nb-nowy', title:'📝 Zakładka: Nowy protokół', text:'Tu wypełnia się przegląd instalacji od zera. Przejdziemy przez nią pole po polu.'},
@@ -9617,22 +9617,28 @@ function ppDemoAutoKod(attempt){
     });
   }catch(e){}
 }
-window.addEventListener('load',function(){
+var _ppWelcomeShown=false;
+function ppMaybeShowWelcome(){
   try{
-    if(!localStorage.getItem('pp_demo_tour_seen')){
-      localStorage.setItem('pp_demo_tour_seen','1');
-      setTimeout(function(){
-        var w=document.createElement('div'); w.id='ppTourWelcome';
-        w.innerHTML='<div class="box"><h2>🧪 Wersja demonstracyjna</h2>'+
-          '<p>To jest przykładowa aplikacja na indywidualne, imienne konta serwisantów — każdy dostaje własny kod dostępu od administratora, który w każdej chwili może go odwołać. Istnieje też starszy, zapasowy sposób logowania wspólnym PIN-em na wypadek awarii, ale na co dzień loguje się kodem osobistym.</p>'+
-          '<p>Swój pierwszy kod startowy dostaniesz ode mnie. Po zalogowaniu przeprowadzę Cię krok po kroku przez wszystkie funkcje.</p>'+
-          '<button onclick="document.getElementById(\'ppTourWelcome\').remove();ppTourStart()">Zaczynamy →</button>'+
-          '<button class="sk" onclick="document.getElementById(\'ppTourWelcome\').remove()">Pomiń, sam poklikam</button></div>';
-        document.body.appendChild(w);
-      },350);
-    }
+    if(_ppWelcomeShown) return;
+    if(!(window._auth && window._auth.ok)) return;   // dopiero PO zalogowaniu — wcześniej i tak zasłoniłby ekran logowania
+    if(localStorage.getItem('pp_demo_tour_seen')) return;
+    _ppWelcomeShown=true;
+    localStorage.setItem('pp_demo_tour_seen','1');
+    setTimeout(function(){
+      var w=document.createElement('div'); w.id='ppTourWelcome';
+      w.innerHTML='<div class="box"><h2>🧪 Wersja demonstracyjna</h2>'+
+        '<p>To jest przykładowa aplikacja na indywidualne, imienne konta serwisantów — każdy dostaje własny kod dostępu od administratora, który w każdej chwili może go odwołać. Istnieje też starszy, zapasowy sposób logowania wspólnym PIN-em na wypadek awarii, ale na co dzień loguje się kodem osobistym.</p>'+
+        '<p>Twój pierwszy kod startowy wygenerował się już sam, automatycznie. Po zalogowaniu przeprowadzę Cię krok po kroku przez wszystkie funkcje.</p>'+
+        '<button onclick="document.getElementById(\'ppTourWelcome\').remove();ppTourStart()">Zaczynamy →</button>'+
+        '<button class="sk" onclick="document.getElementById(\'ppTourWelcome\').remove()">Pomiń, sam poklikam</button></div>';
+      document.body.appendChild(w);
+    },350);
   }catch(e){}
-});
+}
+window.addEventListener('load',ppMaybeShowWelcome);
+window.addEventListener('load',function(){ ppDemoAutoKod(); });
+window.addEventListener('pp-auth',ppMaybeShowWelcome);
 })();
 </script>
 <!-- ╚═══ /DEMO ═══╝ -->
