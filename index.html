@@ -9511,16 +9511,50 @@ function sigPdf(doc, data, cx, yBottom, maxW, maxH, left) {
 <button id="ppTourBtn" onclick="ppTourStart()">🧭 Przewodnik</button>
 <script>
 (function(){
+function nv(fn){ return function(){ try{ fn(); }catch(e){} }; }
 var STEPS=[
-  {sel:'#authGate #authPanelKod, #authBrand', title:'👋 Zaczynamy — ekran logowania', text:'To aplikacja na indywidualne, imienne konta — w prawdziwej firmie każda osoba dostaje własny, jednorazowy kod od administratora, który w każdej chwili może go odwołać. Dla Ciebie taki kod wygenerowaliśmy już automatycznie i wpisaliśmy poniżej — po prostu kliknij „Weryfikuj”. Jest też starszy, zapasowy sposób logowania wspólnym PIN-em (na wypadek awarii), ale na co dzień korzysta się z kodów indywidualnych, jak teraz.'},
-  {sel:'#nb-nowy', title:'📝 Nowy protokół', text:'Tu wypełnia się przegląd: wybierz typ instalacji, uzupełnij dane obiektu i listę kontrolną, na końcu zapisz i wyślij.'},
-  {sel:'#nb-historia', title:'📜 Historia', text:'Wszystkie wysłane protokoły — możesz otworzyć szczegóły, wygenerować PDF albo edytować wpis (z zapisanym kto i co zmienił).'},
-  {sel:'#nb-panel', title:'📊 Panel', text:'Podsumowanie i statystyki pracy — ile przeglądów, jakiego typu, w jakim czasie.'},
-  {sel:'#nb-biuro', title:'🏢 Biuro', text:'Widok dla biura: lista obiektów klienta, zbliżające się terminy, katalogi i zgłoszenia awarii.'},
-  {sel:'#nb-admin', title:'🔑 Administracja', text:'Tu zarządza się kontami. Kliknij tę zakładkę, żeby zobaczyć listę profili.'},
-  {sel:'#authNewName, #authAdminBox', title:'➕ Załóż swoje własne konto', text:'Wpisz swoje imię i nazwisko, wybierz rolę „administrator” i kliknij „Utwórz profil i wygeneruj kod”. Dostaniesz nowy, osobisty, jednorazowy kod — to już Twoje docelowe, stałe konto (nie moje demo-konto, którym się dziś logowałeś).'},
-  {sel:'#authAdminBox', title:'🗑 Posprzątaj po sobie', text:'Gdy zalogujesz się już swoim nowym kodem, wróć na tę listę i usuń profil, którym logowałeś się dzisiaj na start (przycisk „Usuń” przy nim). Zostanie tylko Twoje własne konto.'},
-  {sel:'#nb-serwer', title:'⚙️ Serwer', text:'Adres serwera (arkusza), PIN zapasowy i pozostałe ustawienia techniczne instalacji.'}
+  {sel:'#authGate #authPanelKod, #authBrand', title:'👋 Zaczynamy — ekran logowania', text:'To aplikacja na indywidualne, imienne konta — w prawdziwej firmie każda osoba dostaje własny, jednorazowy kod od administratora, który w każdej chwili może go odwołać. Swój kod startowy dostałeś/aś od nas — wpisz go tutaj i kliknij „Weryfikuj”. Jest też starszy, zapasowy sposób logowania wspólnym PIN-em (na wypadek awarii), ale na co dzień korzysta się z kodów indywidualnych, jak teraz.'},
+
+  // ===== NOWY PROTOKÓŁ =====
+  {nav:nv(function(){ showScreen('nowy'); }), sel:'#nb-nowy', title:'📝 Zakładka: Nowy protokół', text:'Tu wypełnia się przegląd instalacji od zera. Przejdziemy przez nią pole po polu.'},
+  {nav:nv(function(){ showScreen('nowy'); }), sel:'[onclick="wczytajSzkic()"]', title:'📂 Wczytaj szkic', text:'Jeśli wcześniej zapisałeś niedokończony formularz jako szkic, tu go wczytasz i dokończysz.'},
+  {nav:nv(function(){ showScreen('nowy'); }), sel:'[onclick="openAiNotatki()"]', title:'🤖 Wypełnij z notatek', text:'Możesz wkleić luźne notatki z wizyty (np. głosowe przepisane na tekst), a aplikacja sama rozpozna i wstawi dane do formularza.'},
+  {nav:nv(function(){ showScreen('nowy'); }), sel:'#typInstalacji', title:'⚡ Typ instalacji i rodzaj przeglądu', text:'Wybierz typ instalacji (SSP, DSO, gaśnice, hydranty itd.) — od tego zależy, jaka lista kontrolna się pokaże niżej. Obok wybierasz rodzaj przeglądu (okresowy, serwisowy, odbiorowy, konserwacja) i datę.'},
+  {nav:nv(function(){ showScreen('nowy'); }), sel:'#obiekt', title:'📍 Obiekt / Lokalizacja', text:'Zacznij wpisywać nazwę lub adres obiektu — aplikacja podpowie z listy już znanych obiektów (autouzupełnianie). Niżej: model i liczba central oraz ich lokalizacja w budynku.'},
+  {nav:nv(function(){ showScreen('nowy'); }), sel:'#serwisant', title:'👤 Serwisant', text:'Twoje imię i nazwisko — zostanie zapisane przy tym protokole jako wykonawca przeglądu.'},
+  {nav:nv(function(){ showScreen('nowy'); }), sel:'#cardChecklist', title:'✅ Lista kontrolna', text:'Punkty do sprawdzenia, dopasowane do wybranego typu instalacji. Zaznaczaj je w trakcie przeglądu — pasek postępu pokazuje ile zostało.'},
+  {nav:nv(function(){ showScreen('nowy'); }), sel:'#usterki', title:'📝 Usterki, zalecenia i wynik', text:'Opisz stwierdzone usterki i nieprawidłowości wraz z zaleceniami, dodaj uwagi dla inwestora albo notatkę wewnętrzną dla biura, a na końcu wybierz ogólny wynik przeglądu.'},
+  {nav:nv(function(){ showScreen('nowy'); }), sel:'#cardPodpisy', title:'✍️ Podpisy odręczne', text:'Opcjonalnie: dotknij „Podpisz”, obróć telefon poziomo i zbierz podpis swój oraz przedstawiciela obiektu. Bez podpisu protokół i tak zapisze się normalnie.'},
+  {nav:nv(function(){ showScreen('nowy'); }), sel:'[onclick="zapiszIPrzeslij()"]', title:'💾 Zapisz i wyślij', text:'„Zapisz szkic” zachowuje formularz na później bez wysyłki. „Zapisz i wyślij” kończy przegląd i wysyła go na serwer — trafi do Historii. „Wyczyść formularz” czyści wszystkie pola.'},
+
+  // ===== HISTORIA =====
+  {nav:nv(function(){ showScreen('historia'); }), sel:'[onclick="exportAllToExcel()"]', title:'📊 Historia — eksport', text:'Tu widać wszystkie zapisane protokoły. Tym przyciskiem wyeksportujesz je wszystkie naraz do pliku Excel.'},
+  {nav:nv(function(){ showScreen('historia'); }), sel:'#protoList, #emptyList', title:'📜 Lista protokołów', text:'Każdy wpis możesz otworzyć, zobaczyć szczegóły, wygenerować PDF albo edytować (edycje są podpisywane — widać kto i co zmienił).'},
+
+  // ===== PANEL =====
+  {nav:nv(function(){ showScreen('panel'); }), sel:'#panelSearch', title:'📊 Panel — wyszukiwanie', text:'Panel to widok wszystkich obiektów z perspektywy terminów przeglądów. Tu wyszukasz obiekt po nazwie.'},
+  {nav:nv(function(){ showScreen('panel'); }), sel:'#pf-all', title:'🔎 Filtry typu i wyniku', text:'Filtruj listę po typie instalacji (SSP, DSO…) oraz po wyniku ostatniego przeglądu (sprawny / z uwagami / niesprawny).'},
+  {nav:nv(function(){ showScreen('panel'); }), sel:'#panelDashboard, #panelObiektView', title:'📈 Zestawienie obiektów', text:'Szybki podgląd stanu wszystkich obiektów i zbliżających się terminów — kliknij obiekt, żeby zobaczyć jego historię przeglądów.'},
+
+  // ===== BIURO =====
+  {nav:nv(function(){ biuroPinCheck(function(){ showScreen('biuro'); }); }), sel:'#biuroSearch, #nb-biuro', title:'🏢 Biuro — lista obiektów', text:'Widok dla biura: wszystkie obiekty klienta z terminami przeglądów. Wyszukiwarka i sortowanie (przeterminowane, alfabetycznie, wg najbliższego terminu) ułatwiają planowanie.'},
+  {nav:nv(function(){ biuroPinCheck(function(){ showScreen('biuro'); }); }), sel:'#biuroPlanerBtn', title:'📅 Harmonogram', text:'Planer dzienny — przypisywanie serwisantów do obiektów na konkretne dni i godziny.'},
+  {nav:nv(function(){ biuroPinCheck(function(){ showScreen('biuro'); }); }), sel:'#biuroEditBtn', title:'✏️ Edycja obiektów', text:'Tryb edycji — możesz tu poprawić dane obiektu albo ręcznie ustawić termin kolejnego przeglądu.'},
+
+  // ===== ADMIN =====
+  {nav:nv(function(){ adminPinCheck(); }), sel:'#adminTypyList', title:'🔑 Zakładka: Administracja', text:'Tu administrator zarządza całą aplikacją. Najpierw: typy instalacji — możesz dodać własny typ przeglądu obok domyślnych (SSP, DSO, gaśnice…).'},
+  {nav:nv(function(){ adminPinCheck(); }), sel:'#adminTypSelect', title:'✅ Edytor listy kontrolnej', text:'Dla każdego typu instalacji edytujesz tu listę punktów kontrolnych — dodajesz, usuwasz albo zmieniasz opisy punktów, które serwisant zaznacza przy przeglądzie.'},
+  {nav:nv(function(){ adminPinCheck(); }), sel:'a[href="katalogi.html"]', title:'📁 Katalogi obiektów', text:'Osobne narzędzie do grupowania obiektów w foldery/katalogi — porządkuje listę, nie zmienia danych obiektów.'},
+  {nav:nv(function(){ adminPinCheck(); }), sel:'a[href="przypisz.html"]', title:'🧩 Przypisywanie protokołów', text:'Jeśli nazwa obiektu w protokole nie pasuje do listy obiektów — tu hurtowo przypiszesz taki protokół do właściwego obiektu.'},
+  {nav:nv(function(){ adminPinCheck(); }), sel:'#pinAdminNowy', title:'🔐 PIN-y zapasowe', text:'Zmiana starszych, wspólnych PIN-ów (Admin/Serwer i Biuro) — zapasowego sposobu logowania na wypadek awarii kodów indywidualnych.'},
+  {nav:nv(function(){ adminPinCheck(); }), sel:'#authAdminBox', title:'➕ Załóż swoje własne konto', text:'To najważniejsza sekcja: lista kont (profili) z dostępem do aplikacji. Wpisz swoje imię i nazwisko, wybierz rolę „administrator” i kliknij „Utwórz profil i wygeneruj kod” — dostaniesz nowy, osobisty kod. To już Twoje docelowe, stałe konto.'},
+  {nav:nv(function(){ adminPinCheck(); }), sel:'#authAdminBox', title:'🗑 Posprzątaj po sobie', text:'Gdy zalogujesz się już swoim nowym kodem na tym urządzeniu, wróć na tę listę i usuń przyciskiem „🗑 Usuń” profil, którym logowałeś się dzisiaj na start. Zostanie tylko Twoje własne konto.'},
+  {nav:nv(function(){ adminPinCheck(); }), sel:'#newSerwisantNazwa', title:'👷 PIN-y serwisantów do edycji', text:'Osobny, krótszy PIN dla każdego serwisanta — używany tylko przy edycji już wysłanego protokołu, żeby było wiadomo kto dokonał zmiany.'},
+  {nav:nv(function(){ adminPinCheck(); }), sel:'[onclick="adminReset()"]', title:'⚠️ Reset list kontrolnych', text:'Przywraca domyślne listy kontrolne i typy instalacji, gdyby coś się namieszało. Zapisane protokoły z Historii nie są ruszane.'},
+
+  // ===== SERWER =====
+  {nav:nv(function(){ if(typeof serwerPinCheck==='function') serwerPinCheck(); else showScreen('serwer'); }), sel:'#serverUrl', title:'⚙️ Zakładka: Serwer', text:'Adres serwera (arkusza Google), do którego wysyłane są protokoły. W prawdziwym wdrożeniu ustawia go administrator raz, zwykle zdalnie przez plik config.json — nie trzeba tego zmieniać ręcznie na każdym urządzeniu.'},
+  {nav:nv(function(){ if(typeof serwerPinCheck==='function') serwerPinCheck(); else showScreen('serwer'); }), sel:'[onclick="testConnection()"]', title:'🔌 Test połączenia', text:'Sprawdza, czy aplikacja faktycznie łączy się z serwerem — przydatne po zmianie adresu albo gdy coś nie zapisuje się poprawnie.'}
 ];
 var i=-1, ring=null;
 function clearRing(){ if(ring){ ring.classList.remove('pp-tour-ring'); ring=null; } }
@@ -9534,6 +9568,10 @@ function show(){
   var old=document.getElementById('ppTourCard'); if(old) old.remove();
   if(i<0||i>=STEPS.length){ return; }
   var st=STEPS[i];
+  if(typeof st.nav==='function') st.nav();
+  renderCard(st);
+}
+function renderCard(st){
   var target=null; try{ target=document.querySelector(st.sel); }catch(e){}
   if(target && target.offsetParent!==null){ target.classList.add('pp-tour-ring'); ring=target; try{ target.scrollIntoView({block:'center',behavior:'smooth'}); }catch(e){} }
   var c=document.createElement('div'); c.id='ppTourCard';
@@ -9580,7 +9618,6 @@ function ppDemoAutoKod(attempt){
   }catch(e){}
 }
 window.addEventListener('load',function(){
-  ppDemoAutoKod();
   try{
     if(!localStorage.getItem('pp_demo_tour_seen')){
       localStorage.setItem('pp_demo_tour_seen','1');
@@ -9588,7 +9625,7 @@ window.addEventListener('load',function(){
         var w=document.createElement('div'); w.id='ppTourWelcome';
         w.innerHTML='<div class="box"><h2>🧪 Wersja demonstracyjna</h2>'+
           '<p>To jest przykładowa aplikacja na indywidualne, imienne konta serwisantów — każdy dostaje własny kod dostępu od administratora, który w każdej chwili może go odwołać. Istnieje też starszy, zapasowy sposób logowania wspólnym PIN-em na wypadek awarii, ale na co dzień loguje się kodem osobistym.</p>'+
-          '<p>Dla Ciebie startowy kod wygenerował się już sam, automatycznie — nie musisz nigdzie o niego pytać. Przeprowadzę Cię krok po kroku przez wszystkie funkcje.</p>'+
+          '<p>Swój pierwszy kod startowy dostaniesz ode mnie. Po zalogowaniu przeprowadzę Cię krok po kroku przez wszystkie funkcje.</p>'+
           '<button onclick="document.getElementById(\'ppTourWelcome\').remove();ppTourStart()">Zaczynamy →</button>'+
           '<button class="sk" onclick="document.getElementById(\'ppTourWelcome\').remove()">Pomiń, sam poklikam</button></div>';
         document.body.appendChild(w);
