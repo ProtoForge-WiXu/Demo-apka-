@@ -1,0 +1,36 @@
+# Demo-apka — build 181 (aktualizacja)
+
+Apka pokazowa dla zainteresowanych klientów. Dane firmy w plikach to placeholdery
+("Twoja Firma Sp. z o.o.", "twojafirma.pl", "kontakt@twojafirma.pl" itd.) — przy
+generowaniu wersji dla konkretnego klienta ProtoForge podstawia tam jego dane.
+
+## Co jest w paczce
+- `index.html`, `katalogi.html`, `przypisz.html`, `qr.html`, `manifest.json`, `sw.js`,
+  `icon-192.png`, `icon-512.png` — pliki apki (GitHub Pages)
+- `gas/Code.js` — pełny backend Apps Script (build 181: protokoły, katalogi obiektów,
+  przypisywanie, generator/drukarka kodów QR, zgłoszenia awarii, autoryzacja urządzeń,
+  eksport protokołu do Excela na maila) — z poprawką na plik .xlsx w załączniku (wcześniej
+  wychodził jako .zip)
+
+## Co trzeba zrobić, żeby demo działało na pełnych nowych funkcjach
+Dotychczasowy `config.json` wskazuje na już istniejący testowy projekt Apps Script
+(adres kończący się na `/exec`). On obsługuje dotąd tylko starsze funkcje. Żeby odblokować
+QR, katalogi/przypisywanie, zgłoszenia i eksport do Excela:
+
+1. Otwórz ten sam projekt Apps Script, wklej całość `gas/Code.js` w miejsce starego kodu.
+2. Wdróż → Zarządzaj wdrożeniami → Edytuj → Nowa wersja → Wdróż (adres `/exec` zostaje ten sam,
+   nic nie trzeba zmieniać w `config.json`).
+3. Gotowe — stare dane w arkuszu zostają nietknięte, dochodzą tylko nowe zakładki/funkcje.
+
+Bez tego kroku apka nadal działa jak dotychczas (stare funkcje), tylko nowe przyciski
+(QR, katalogi, zgłoszenia, Excel na mail) nie będą odpowiadać.
+
+## Osobne repo zgłoszeń
+Formularz zgłoszeń klienta jest też w osobnym repo `ProtoForge-WiXu/Demo-zgloszenia`
+(ten sam adres GAS). Utworzone jako **prywatne** — GitHub Pages dla darmowego planu
+wymaga repo publicznego, więc żeby strona demo zgłoszeń faktycznie się wyświetlała,
+przełącz je na publiczne: Settings → General → Danger Zone → Change visibility.
+
+## Autoryzacja urządzeń (AUTH)
+Domyślnie wyłączona (tryb "wylaczony") — jak dotąd, bez logowania. Włączenie i PIN-y
+administracyjne jak w produkcyjnej apce (zakładka Admin → Dostęp urządzeń i profile).

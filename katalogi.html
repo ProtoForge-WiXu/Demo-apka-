@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f1218">
-<title>Katalogi obiektów — Twoja nazwa firmy</title>
+<title>Katalogi obiektów — Twoja Firma — Protokoły</title>
 <style>
 :root{--bg:#0f1218;--surface:#1a1f2b;--surface2:#232a38;--border:#2e3646;--text:#e8ecf3;--muted:#8b95a7;--red:#e8380d;--green:#2ecc71;--orange:#f39c12;--blue:#6495ed}
 @media (prefers-color-scheme: light){:root{--bg:#f3f5f9;--surface:#ffffff;--surface2:#eef1f6;--border:#d5dbe6;--text:#1c2230;--muted:#5d6879}}
@@ -70,7 +70,7 @@ input[type=search]:focus,input[type=text]:focus{border-color:var(--blue)}
 </head>
 <body class="t-obj">
 <div class="top">
-  <a href="index.html">← Twoja nazwa firmy</a>
+  <a href="index.html">← Twoja Firma — Protokoły</a>
   <h1>📁 Katalogi obiektów</h1>
   <div class="chip" id="who">…</div>
 </div>
@@ -139,7 +139,7 @@ function load(force){
   if(cached && cached.data && !DATA){ DATA=cached.data; VER=cached.ver; render(); }
   return jp({katGet:'1',have:force?'':(VER||'')},15000).then(function(r){
     if(!r){ banner('err','Brak połączenia z serwerem. Pokazuję ostatnio pobrane dane (jeśli są).'); return; }
-    if(r.ok!==1){ banner('err', r.powod==='brak_autoryzacji' ? 'Brak dostępu. Zaloguj się w aplikacji Twoja nazwa firmy (ten sam telefon i przeglądarka), potem wróć tutaj.' : 'Nie udało się pobrać katalogów ('+(r.powod||'błąd')+').'); return; }
+    if(r.ok!==1){ banner('err', r.powod==='brak_autoryzacji' ? 'Brak dostępu. Zaloguj się w aplikacji Twoja Firma — Protokoły (ten sam telefon i przeglądarka), potem wróć tutaj.' : 'Nie udało się pobrać katalogów ('+(r.powod||'błąd')+').'); return; }
     if(r.same){ banner(null); render(); return; }
     DATA={katalogi:r.katalogi,bez:r.bez,razem:r.razem}; VER=r.ver; LS.setItem('pp_kat_cache',JSON.stringify({ver:VER,data:DATA})); banner(null); render();
   });
@@ -150,7 +150,7 @@ function banner(kind,msg){
   var b=$('banner'); b.innerHTML='';
   var parts=[];
   if(ERRB) parts.push(ERRB);
-  if(CAN_WRITE===false) parts.push({k:'warn',m:'Masz dostęp tylko do odczytu. Zmiany w katalogach wymagają profilu administratora albo czasowej zgody nadanej przez administratora (Twoja nazwa firmy → Administracja).'});
+  if(CAN_WRITE===false) parts.push({k:'warn',m:'Masz dostęp tylko do odczytu. Zmiany w katalogach wymagają profilu administratora albo czasowej zgody nadanej przez administratora (Twoja Firma — Protokoły → Administracja).'});
   parts.forEach(function(p){ var d=el('div','banner '+p.k,p.m); b.appendChild(d); });
 }
 function allObjects(){
@@ -328,7 +328,7 @@ function init(){
     });
   }).then(function(){
     $('who').textContent = ME ? ('👤 '+ME.nazwa+' · '+(CAN_WRITE?'zapis':'odczyt')) : (TRYB==='wymagany'?'niezalogowany':'tryb bez logowania');
-    if(TRYB==='wymagany' && !a.tok) banner('err','Zaloguj się w aplikacji Twoja nazwa firmy (ten sam telefon i przeglądarka), potem wróć tutaj.'); else banner(null);
+    if(TRYB==='wymagany' && !a.tok) banner('err','Zaloguj się w aplikacji Twoja Firma — Protokoły (ten sam telefon i przeglądarka), potem wróć tutaj.'); else banner(null);
     return load(false);
   }).then(function(){ banner(); updateBar(); });
 }

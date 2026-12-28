@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f1218">
-<title>Przypisywanie protokołów — Twoja nazwa firmy</title>
+<title>Przypisywanie protokołów — Twoja Firma — Protokoły</title>
 <style>
 :root{--bg:#0f1218;--surface:#1a1f2b;--surface2:#232a38;--border:#2e3646;--text:#e8ecf3;--muted:#8b95a7;--red:#e8380d;--green:#2ecc71;--orange:#f39c12;--blue:#6495ed}
 @media (prefers-color-scheme: light){:root{--bg:#f3f5f9;--surface:#ffffff;--surface2:#eef1f6;--border:#d5dbe6;--text:#1c2230;--muted:#5d6879}}
@@ -70,7 +70,7 @@ input[type=search]:focus,input[type=text]:focus{border-color:var(--blue)}
 </head>
 <body>
 <div class="top">
-  <a href="index.html">← Twoja nazwa firmy</a>
+  <a href="index.html">← Twoja Firma — Protokoły</a>
   <h1>🧩 Przypisywanie protokołów</h1>
   <div class="chip" id="who">…</div>
 </div>
@@ -127,8 +127,8 @@ function load(){
     if(!r){ banner('err','Brak połączenia z serwerem.'); $('who').textContent='offline'; return; }
     if(r.ok!==1){
       CAN=false; DATA=null;
-      banner('warn', r.powod==='brak_autoryzacji' ? 'Brak dostępu. Zaloguj się w aplikacji Twoja nazwa firmy (ten sam telefon i przeglądarka), potem wróć tutaj.'
-        : r.powod==='brak_uprawnien' ? 'To narzędzie wymaga profilu administratora albo czasowej zgody nadanej przez administratora (Twoja nazwa firmy → Administracja → profile → „Zgoda na katalogi i przypisywanie”).'
+      banner('warn', r.powod==='brak_autoryzacji' ? 'Brak dostępu. Zaloguj się w aplikacji Twoja Firma — Protokoły (ten sam telefon i przeglądarka), potem wróć tutaj.'
+        : r.powod==='brak_uprawnien' ? 'To narzędzie wymaga profilu administratora albo czasowej zgody nadanej przez administratora (Twoja Firma — Protokoły → Administracja → profile → „Zgoda na katalogi i przypisywanie”).'
         : 'Nie udało się pobrać danych ('+(r.powod||'błąd')+').');
       $('who').textContent=auth().nazwa||'brak dostępu'; render(); return;
     }
