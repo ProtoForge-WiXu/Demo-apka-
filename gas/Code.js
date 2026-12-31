@@ -573,16 +573,29 @@ function doGet(e) {
 
     if (params && params.ai==="1") return handleAiProxy(params);
 
+    if (params && params.podpisy) { return jsonpResp(params.callback, _podpisOdczyt(params.podpisy)); }
+
     if (dataStr) {
       const data = JSON.parse(dataStr);
       const ss = getSS();
       appendProtocol(ss, data.typ||"Inne", data);
+      _lstBust();
       return jsonResp({status:"ok", viewUrl:"https://docs.google.com/spreadsheets/d/"+ss.getId()+"/edit"});
     }
 
     if (params && params.list==="1") {
       const ss = getSS();
-      return jsonpResp(params.callback,{status:"ok",protokoly:getAllProtokoly(ss)});
+      const _all=getAllProtokolyCached(ss);
+      if (params.lim) {   // porcjami: najnowsze najpierw (kolejność jak w aplikacji: „Wysłano", potem data)
+        const _k=function(x){ return /^\d{4}-\d{2}-\d{2}/.test(x.wyslano||"") ? x.wyslano : ""; };
+        const _s=_all.map(function(x,i){ return {x:x,i:i,k:_k(x)}; }).sort(function(a,b){
+          if (a.k && b.k) return a.k<b.k?1:a.k>b.k?-1:(a.i-b.i);
+          if (b.k) return 1; if (a.k) return -1;
+          const da=String(a.x.data||""), db=String(b.x.data||""); return da<db?1:da>db?-1:(a.i-b.i); }).map(function(o){ return o.x; });
+        const _off=Math.max(0,Number(params.off)||0), _lim=Math.max(1,Math.min(500,Number(params.lim)||15));
+        return jsonpResp(params.callback,{status:"ok",protokoly:_s.slice(_off,_off+_lim),total:_s.length,off:_off});
+      }
+      return jsonpResp(params.callback,{status:"ok",protokoly:_all});
     }
 
     if (params && params.obiekty==="1") {
@@ -601,13 +614,13 @@ function doGet(e) {
 
     if (params && params.listaObiektow==="1") {
       const ss = getSS();
-      return jsonpResp(params.callback,{status:"ok",lista:getListaObiektow(ss)});
+      return jsonpResp(params.callback,{status:"ok",lista:getListaObiektowCached(ss)});
     }
 
     if (params && params.protokolyObiektu) {
       const ss = getSS();
       const nazwa = decodeURIComponent(params.protokolyObiektu);
-      return jsonpResp(params.callback,{status:"ok",protokoly:getProtokoly(ss,nazwa)});
+      return jsonpResp(params.callback,{status:"ok",protokoly:getProtokolyCached(ss,nazwa)});
     }
 
     if (params && params.getBiuroStatus==="1") {
@@ -629,21 +642,6 @@ function doGet(e) {
     if (params && params.saveHarmonogram) {
       const ss = getSS();
       konfSet(ss,"harmonogram",JSON.parse(decodeURIComponent(params.saveHarmonogram)));
-      return jsonpResp(params.callback,{ok:1});
-    }
-
-    if (params && params.getPiny==="1") {
-      const ss = getSS();
-      return jsonpResp(params.callback,{
-        pinAdmin: konfGet(ss,"pin_admin")||"1234",
-        pinBiuro: konfGet(ss,"pin_biuro")||"4321"
-      });
-    }
-
-    if (params && params.savePin) {
-      const ss = getSS();
-      const obj = JSON.parse(decodeURIComponent(params.savePin));
-      konfSet(ss, obj.typ==="admin"?"pin_admin":"pin_biuro", obj.val);
       return jsonpResp(params.callback,{ok:1});
     }
 
@@ -694,6 +692,7 @@ function doGet(e) {
       const ss = getSS();
       const payload = JSON.parse(decodeURIComponent(params.edytujProtokol));
       const result = edytujProtokolWSheet(ss, payload);
+      _lstBust();
       return jsonpResp(params.callback, result);
     }
 
@@ -729,7 +728,12 @@ function doPost(e) {
     if (!_authGuardOk({_pid: _par._pid || data._pid, _tok: _par._tok || data._tok})) return _authDenied(null);
     if (!_authFnOk({_pid: _par._pid || data._pid, _tok: _par._tok || data._tok}, "nowy")) return jsonResp({status:"perm",powod:"brak_uprawnien",funkcja:"nowy"});   // pisanie protokołów to funkcja profilu
     const ss = getSS();
+    if (data.action === 'podpisyZapisz') {   // dosyłanie podpisów z telefonu autora (bez ponownego dopisywania protokołu)
+      return jsonResp({status: _podpisZapisz(ss, data) ? "ok" : "error"});
+    }
     appendProtocol(ss, data.typ||"Inne", data);
+    _podpisZapisz(ss, data);
+    _lstBust();
     return jsonResp({status:"ok",viewUrl:"https://docs.google.com/spreadsheets/d/"+ss.getId()+"/edit"});
   } catch(err) {
     return jsonResp({status:"error",message:err.toString()});
@@ -739,6 +743,116 @@ function doPost(e) {
 // ════════════════════════════════════════════════════
 // PROTOKOŁY
 // ════════════════════════════════════════════════════
+// ── PODPISY ODRĘCZNE: PNG w folderze Drive (po uid) + podgląd w arkuszu „_PODPISY" ──
+const PODPISY_FOLDER="demoapp_Podpisy", PODPISY_TAB="_PODPISY";
+function _podpisFolder(){ const it=DriveApp.getFoldersByName(PODPISY_FOLDER); return it.hasNext()?it.next():DriveApp.createFolder(PODPISY_FOLDER); }
+function _podpisBlad(t){ try{ CacheService.getScriptCache().put("PODPIS_ERR", String(t).slice(0,300), 86400); }catch(x){} }
+function _podpisB64(d){
+  d=String(d||""); if(!d) return "";
+  const i=d.indexOf("base64,"); if(d.indexOf("data:image/png")!==0 || i<0){ _podpisBlad("podpis: zły format (nie PNG), długość "+d.length); return ""; }
+  const b=d.slice(i+7);
+  if(b.length>3000000){ _podpisBlad("podpis za duży: "+b.length+" znaków (limit 3000000)"); return ""; }
+  if(!/^[A-Za-z0-9+\/=]+$/.test(b)){ _podpisBlad("podpis: niepoprawne dane base64"); return ""; }
+  return b;
+}
+function _podpisNazwa(uid,k){ return "pod_"+String(uid).replace(/[^\w-]/g,"")+"_"+k+".png"; }
+function _podpisArkusz(ss,data,S,K){
+  let sh=ss.getSheetByName(PODPISY_TAB);
+  if(!sh){ sh=ss.insertSheet(PODPISY_TAB); sh.appendRow(["Data","Obiekt","Typ","Serwisant","Przedstawiciel","UID","Podpis serwisanta","Podpis zleceniodawcy"]); try{ sh.setFrozenRows(1); sh.setColumnWidth(7,220); sh.setColumnWidth(8,220); sh.setColumnWidth(2,220); }catch(e){} }
+  const lr=sh.getLastRow(); const uid=String(data.uid);
+  for(let r=lr;r>=2;r--){ if(String(sh.getRange(r,6).getValue())===uid){ sh.deleteRow(r); } }   // jedna pozycja na protokół
+  sh.appendRow([String(data.data||""),String(data.obiekt||""),String(data.typ||""),String(data.serwisant||""),String(data.przedstawiciel||""),uid,"",""]);
+  const row=sh.getLastRow(); try{ sh.setRowHeight(row,72); }catch(e){}
+  [[7,S],[8,K]].forEach(function(x){
+    if(!x[1]) return;
+    try{
+      const bytes=Utilities.base64Decode(x[1]);
+      const img=sh.insertImage(Utilities.newBlob(bytes,"image/png","p.png"),x[0],row);
+      const w=((bytes[16]&255)*16777216)+((bytes[17]&255)<<16)+((bytes[18]&255)<<8)+(bytes[19]&255), h=((bytes[20]&255)*16777216)+((bytes[21]&255)<<16)+((bytes[22]&255)<<8)+(bytes[23]&255);
+      if(w>0&&h>0){ const k=Math.min(210/w,66/h); img.setWidth(Math.round(w*k)).setHeight(Math.round(h*k)); }
+    }catch(e){ Logger.log("podpis w arkuszu: "+e); }
+  });
+}
+function _podpisZapisz(ss,data){
+  const uid=String((data&&data.uid)||"").trim(); if(!uid) return false;
+  const S=_podpisB64(data.podpisSerwisanta), K=_podpisB64(data.podpisKlienta); if(!S&&!K) return false;
+  try{
+    const f=_podpisFolder();
+    [["s",S],["k",K]].forEach(function(x){
+      if(!x[1]) return; const nm=_podpisNazwa(uid,x[0]);
+      const old=f.getFilesByName(nm); while(old.hasNext()) old.next().setTrashed(true);
+      f.createFile(Utilities.newBlob(Utilities.base64Decode(x[1]),"image/png",nm));
+    });
+    _podpisArkusz(ss,data,S,K);
+    return true;
+  }catch(e){ Logger.log("podpisy: "+e); try{ CacheService.getScriptCache().put("PODPIS_ERR", String(e).slice(0,300), 86400); }catch(x){} return false; }
+}
+function _podpisOdczyt(uid){
+  const out={status:"ok",s:"",k:""}; uid=String(uid||"").trim(); if(!uid) return out;
+  try{ const er=CacheService.getScriptCache().get("PODPIS_ERR"); if(er) out.blad=er; }catch(x){}
+  try{
+    const f=_podpisFolder();
+    [["s","s"],["k","k"]].forEach(function(x){
+      const it=f.getFilesByName(_podpisNazwa(uid,x[0])); if(!it.hasNext()) return;
+      out[x[1]]="data:image/png;base64,"+Utilities.base64Encode(it.next().getBlob().getBytes());
+    });
+  }catch(e){ out.status="error"; out.message=String(e); }
+  return out;
+}
+
+// ── Pamięć podręczna listy protokołów (pełny skan arkuszy bywa wolny) — każdy zapis przez API ją kasuje, a bez tego wygasa po 10 min ──
+const LST_TTL=600, LST_CH=30000;
+// wersja pamięci podręcznej — każdy zapis przez API (_lstBust) zmienia wersję, więc cache listy obiektów i protokołów obiektu przestaje pasować
+function _cver(){
+  try{ const c=CacheService.getScriptCache(); let v=c.get("CVER"); if(!v){ v=String(Date.now()); c.put("CVER",v,21600); } return v; }catch(e){ return "0"; }
+}
+function _lstBust(){ try{ const c=CacheService.getScriptCache(); c.remove("LST_meta"); c.put("CVER",String(Date.now()),21600); }catch(e){} }
+function _cacheJGet(key){ try{ const v=CacheService.getScriptCache().get(key); return v?JSON.parse(v):null; }catch(e){ return null; } }
+function _cacheJPut(key,obj,ttl){ try{ const t=JSON.stringify(obj); if(t.length<90000) CacheService.getScriptCache().put(key,t,ttl||600); }catch(e){} }
+function getListaObiektowCached(ss){
+  const k="LO_"+_cver(), h=_cacheJGet(k); if(h) return h;
+  const l=getListaObiektow(ss); _cacheJPut(k,l,600); return l;
+}
+function getProtokolyCached(ss,nazwa){
+  let k=null;
+  try{ k="PO_"+_cver()+"_"+Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.MD5,String(nazwa).trim().toLowerCase())); }catch(e){}
+  if(k){ const h=_cacheJGet(k); if(h) return h; }
+  const r=getProtokoly(ss,nazwa); if(k) _cacheJPut(k,r,600); return r;
+}
+// rozgrzewka: co 5 min odświeża pamięć podręczną (w nocy pomija), żeby pierwsze wejście w panel nie czekało na zimny start
+function warmUp(){
+  try{
+    const h=Number(Utilities.formatDate(new Date(),"Europe/Warsaw","H")); if(h<5||h>=22) return;
+    const ss=getSS(); getListaObiektowCached(ss); getAllProtokolyCached(ss);
+  }catch(e){ Logger.log("warmUp: "+e); }
+}
+function przyspieszInstaluj(){
+  ScriptApp.getProjectTriggers().forEach(function(t){ if(t.getHandlerFunction()==="warmUp") ScriptApp.deleteTrigger(t); });
+  ScriptApp.newTrigger("warmUp").timeBased().everyMinutes(5).create();
+  warmUp(); Logger.log("Rozgrzewka włączona (co 5 min, 5:00–22:00).");
+}
+function przyspieszWylacz(){
+  ScriptApp.getProjectTriggers().forEach(function(t){ if(t.getHandlerFunction()==="warmUp") ScriptApp.deleteTrigger(t); });
+  Logger.log("Rozgrzewka wyłączona.");
+}
+function getAllProtokolyCached(ss) {
+  const c=CacheService.getScriptCache();
+  try {
+    const m=c.get("LST_meta");
+    if (m) { const mm=JSON.parse(m); const keys=[]; for(let i=0;i<mm.n;i++) keys.push("LST_"+mm.t+"_"+i);
+      const got=c.getAll?c.getAll(keys):null; let ok=!!got, txt="";
+      if (ok) for(let i=0;i<keys.length;i++){ const v=got[keys[i]]; if(v==null){ ok=false; break; } txt+=v; }
+      if (ok) { const arr=JSON.parse(txt); if (Array.isArray(arr)) return arr; } }
+  } catch(e) {}
+  const t=Date.now(), arr=getAllProtokoly(ss);
+  try {
+    const txt=JSON.stringify(arr), n=Math.ceil(txt.length/LST_CH), put={};
+    for(let i=0;i<n;i++) put["LST_"+t+"_"+i]=txt.slice(i*LST_CH,(i+1)*LST_CH);
+    put["LST_meta"]=JSON.stringify({t:t,n:n});
+    if (n<=60) c.putAll(put, LST_TTL);
+  } catch(e) {}
+  return arr;
+}
 function getAllProtokoly(ss) {
   const result = [];
   ss.getSheets().forEach(sheet=>{

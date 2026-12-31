@@ -1,4 +1,4 @@
-# Demo-apka — build 181 (aktualizacja)
+# Demo-apka — build 189 (aktualizacja)
 
 Apka pokazowa dla zainteresowanych klientów. Dane firmy w plikach to placeholdery
 ("Twoja Firma Sp. z o.o.", "twojafirma.pl", "kontakt@twojafirma.pl" itd.) — przy
@@ -7,8 +7,12 @@ generowaniu wersji dla konkretnego klienta ProtoForge podstawia tam jego dane.
 ## Co jest w paczce
 - `index.html`, `katalogi.html`, `przypisz.html`, `qr.html`, `manifest.json`, `sw.js`,
   `icon-192.png`, `icon-512.png` — pliki apki (GitHub Pages)
-- `gas/Code.js` — pełny backend Apps Script (build 181: protokoły, katalogi obiektów,
-  przypisywanie, generator/drukarka kodów QR, zgłoszenia awarii, autoryzacja urządzeń,
+- `gas/Code.js` — pełny backend Apps Script (build 189: protokoły, katalogi obiektów,
+  przypisywanie, generator/drukarka kodów QR, zgłoszenia awarii — teraz jako osobny ekran
+  w Biurze z zakładkami Nowe/W realizacji/Zamknięte/Szukaj, autoryzacja urządzeń (PIN-y
+  Admin/Biuro i PIN-y serwisantów zostały całkowicie usunięte — dostęp wyłącznie przez
+  profile autoryzacji), podpisy odręczne (w tym własny podpis serwisanta zapisany na
+  telefonie), szybsza lista obiektów/protokołów (pamięć podręczna + rozgrzewka co 5 min),
   eksport protokołu do Excela na maila) — z poprawką na plik .xlsx w załączniku (wcześniej
   wychodził jako .zip)
 

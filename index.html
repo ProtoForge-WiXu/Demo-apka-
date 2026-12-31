@@ -659,6 +659,7 @@ html,body{height:100%;overflow:hidden;font-family:'Barlow',sans-serif;background
           <label>Serwisant</label>
           <div id="sigThumbSigSerw" class="sigthumb"></div>
           <button type="button" class="btn btn-ghost" id="sigBtnSigSerw" style="margin:6px 0 0" onclick="sigOtworz('sigSerw')">✍️ Podpisz</button>
+          <button type="button" class="btn btn-ghost" style="margin:6px 0 0" onclick="sigUzyjMojego()">✍️ Użyj swojego podpisu</button>
         </div>
         <div class="field">
           <label>Przedstawiciel obiektu / zleceniodawca</label>
@@ -848,7 +849,16 @@ Content-Type: application/json
             <button onclick="forceAppUpdate()" style="background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:'Barlow',sans-serif;font-size:12px;font-weight:700;padding:8px 12px;cursor:pointer;white-space:nowrap">🔄 Aktualizuj</button>
           </div>
         </div>
-        <div style="font-size:10px;color:var(--muted);text-align:center;margin-top:10px">v4.9 build 174</div>
+        <div style="font-size:10px;color:var(--muted);text-align:center;margin-top:10px">v4.9 build 189</div>
+      </div>
+      <div class="card" id="cardMojPodpis">
+        <div class="card-hd">✍️ Twój podpis</div>
+        <div style="font-size:12px;color:var(--muted);margin:-4px 0 10px">Podpisz się raz — zapisze się tylko w tym telefonie. W protokole wystarczy wtedy kliknąć „Użyj swojego podpisu”.</div>
+        <div id="sigThumbSigMoj" class="sigthumb"></div>
+        <div style="display:flex;gap:8px;margin-top:6px">
+          <button type="button" class="btn btn-ghost" id="sigBtnSigMoj" style="margin:0;flex:1" onclick="sigOtworz('sigMoj')">✍️ Podpisz</button>
+          <button type="button" class="btn btn-ghost" style="margin:0" onclick="sigUsunMojego()">🗑️ Usuń</button>
+        </div>
       </div>
       <button class="btn btn-ghost" id="lokBtn" style="width:100%;margin:0 0 8px;justify-content:space-between" onclick="lokToggle()">📁 Moje protokoły lokalne <span id="lokCnt" style="color:var(--muted)"></span></button>
       <div id="lokPanel" style="display:none;margin-bottom:10px">
@@ -919,40 +929,8 @@ Content-Type: application/json
       </div>
 
       <div class="card">
-        <div class="card-hd">🔐 Zarządzanie PINami</div>
-        <p style="font-size:13px;color:var(--muted);margin-bottom:14px;line-height:1.6">Zmień kody PIN dostępu.</p>
-        <div style="margin-bottom:16px">
-          <div style="font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;font-weight:700">🛠️ PIN Admin / Serwer</div>
-          <div style="display:flex;gap:8px">
-            <input type="password" id="pinAdminNowy" placeholder="Nowy PIN (min. 4 cyfry)" inputmode="numeric"
-              style="flex:1;background:var(--dark);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:'Barlow',sans-serif;font-size:15px;padding:10px 12px;outline:none">
-            <button class="btn btn-red" style="margin:0;white-space:nowrap" onclick="zmienPin('admin')">Zmień</button>
-          </div>
-        </div>
-        <div>
-          <div style="font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;font-weight:700">🏢 PIN Biuro</div>
-          <div style="display:flex;gap:8px">
-            <input type="password" id="pinBiuroNowy" placeholder="Nowy PIN (min. 4 cyfry)" inputmode="numeric"
-              style="flex:1;background:var(--dark);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:'Barlow',sans-serif;font-size:15px;padding:10px 12px;outline:none">
-            <button class="btn btn-red" style="margin:0;white-space:nowrap" onclick="zmienPin('biuro')">Zmień</button>
-          </div>
-        </div>
-      </div>
-
-      <div class="card">
         <div class="card-hd">🔐 Dostęp urządzeń i profile</div>
         <div id="authAdminBox"></div>
-      </div>
-
-      <div class="card">
-        <div class="card-hd">👷 Piny serwisantów (edycja protokołów)</div>
-        <p style="font-size:13px;color:var(--muted);margin-bottom:14px;line-height:1.6">Każdy serwisant może mieć własny PIN do edycji protokołów. Zmiany będą podpisane jego imieniem.</p>
-        <div id="serwisanciPinyList"></div>
-        <div style="display:flex;gap:8px;margin-top:10px">
-          <input id="newSerwisantNazwa" placeholder="Imię i nazwisko" style="flex:2;background:var(--dark);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:'Barlow',sans-serif;font-size:14px;padding:10px 12px;outline:none">
-          <input id="newSerwisantPin" placeholder="PIN (4+ cyfry)" inputmode="numeric" type="password" style="flex:1;background:var(--dark);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:'Barlow',sans-serif;font-size:14px;padding:10px 12px;outline:none">
-          <button class="btn btn-red" style="margin:0;white-space:nowrap" onclick="dodajSerwisantPin()">➕</button>
-        </div>
       </div>
 
       <div class="card">
@@ -996,6 +974,7 @@ Content-Type: application/json
           <button onclick="showScreen('panel')" style="background:none;border:none;color:var(--red2);font-size:22px;cursor:pointer;padding:0;line-height:1">←</button>
           <div style="font-family:'Barlow Condensed',sans-serif;font-size:26px;font-weight:800;flex:1">🏢 Biuro</div>
           <button id="biuroEditBtn" onclick="biuroToggleEdit()" style="background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--muted);font-family:'Barlow',sans-serif;font-size:12px;font-weight:700;padding:7px 11px;cursor:pointer">✏️ Edytuj</button>
+          <button id="biuroZglBtn" onclick="zglOtworz()" style="background:var(--red);border:none;border-radius:8px;color:#fff;font-family:'Barlow',sans-serif;font-size:12px;font-weight:700;padding:7px 11px;cursor:pointer;position:relative">🚨 Zgłoszenia<span id="zglBadge" style="display:none;position:absolute;top:-6px;right:-6px;background:#fff;color:#b71c1c;border-radius:10px;font-size:11px;font-weight:800;padding:1px 6px;min-width:12px;text-align:center"></span></button>
           <button id="biuroListaBtn" onclick="biuroListaOtworz()" style="background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:'Barlow',sans-serif;font-size:12px;font-weight:700;padding:7px 11px;cursor:pointer">📋 Lista</button>
           <button id="biuroPlanerBtn" onclick="biuroPinCheck(function(){showScreen('planer')})" style="background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:'Barlow',sans-serif;font-size:12px;font-weight:700;padding:8px 12px;cursor:pointer;display:flex;align-items:center;gap:5px">📅 Harmonogram</button>
         </div>
@@ -1014,6 +993,21 @@ Content-Type: application/json
         </div>
       </div>
       <div id="biuroList" style="padding:0 16px 100px"></div>
+    </div>
+
+    <!-- ZGŁOSZENIA AWARII -->
+    <div class="screen" id="s-zgl">
+      <div style="padding:16px 16px 0">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
+          <button onclick="showScreen('biuro')" style="background:none;border:none;color:var(--red2);font-size:22px;cursor:pointer;padding:0;line-height:1">←</button>
+          <div style="font-family:'Barlow Condensed',sans-serif;font-size:26px;font-weight:800;flex:1">🚨 Zgłoszenia awarii</div>
+          <button onclick="zglLoad(true)" style="background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:14px;font-weight:700;padding:7px 11px;cursor:pointer">🔄</button>
+        </div>
+        <div id="zglTabs" style="display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap"></div>
+        <div id="zglSearchWrap" style="display:none"><input type="text" id="zglSearch" placeholder="Wpisz numer zgłoszenia awarii z maila serwis..." oninput="zglRender()" style="width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:10px;color:var(--text);font-size:15px;padding:11px 12px;outline:none;box-sizing:border-box;margin-bottom:10px"></div>
+        <div id="zglInfo" style="font-size:11px;color:var(--muted);margin-bottom:8px"></div>
+      </div>
+      <div id="zglList" style="padding:0 16px 100px"></div>
     </div>
 
     <!-- PLANER DZIENNY -->
@@ -1472,9 +1466,6 @@ window.onload = () => {
   // Wczytaj zapisany motyw
   applyTheme(localStorage.getItem('demoapp_theme') || 'dark');
 
-  // Wczytaj PINy z serwera (w tle)
-  loadPinsFromServer();
-
   const today = new Date().toISOString().split('T')[0];
   document.getElementById('dataPrzegladu').value = today;
   loadServerConfig();
@@ -1587,6 +1578,7 @@ function showScreen(name) {
     info:    ['Informacje',      'O aplikacji · Wersja'],
     planer:  ['Harmonogram',     'Planowanie serwisów'],
     biuro:   ['Biuro',           'Faktury · Statusy obiektów'],
+    zgl:     ['Zgłoszenia',      'Awarie zgłoszone przez klientów'],
   };
   var t = TITLES[name] || ['Twoja Firma — Protokoły', 'System zarządzania przeglądami'];
   var tEl = document.getElementById('topbarTitle');
@@ -1609,24 +1601,9 @@ function showScreen(name) {
     adminRefreshTypSelect();
     if (typeof authAdminRender === 'function') authAdminRender();
     if (typeof clGlobalRender === 'function') clGlobalRender();
-    renderSerwisanciPiny();
-    // Załaduj piny serwisantów z GAS
-    const urlSP = localStorage.getItem('serverUrl');
-    if (urlSP) {
-      const cbSP = 'cb_gsp_' + Date.now();
-      window[cbSP] = function(r) {
-        delete window[cbSP];
-        if (r && r.status==='ok' && r.data && Array.isArray(r.data.serwisanci_piny) && r.data.serwisanci_piny.length) {
-          localStorage.setItem(SK_SERWISANCI_PINY, JSON.stringify(r.data.serwisanci_piny));
-          renderSerwisanciPiny();
-        }
-      };
-      const sSP = document.createElement('script');
-      sSP.src = urlSP + '?getKonfig=serwisanci_piny&callback=' + cbSP;
-      document.body.appendChild(sSP);
-    }
   }
   if(name==='biuro'){ biuroRender(); }
+  if(name==='zgl'){ zglLoad(false); }
   if(name==='planer'){
     planerMigrateWpisy();
     // Załaduj osoby/auta/kategorie z serwera (jeśli są nowsze), potem harmCache i wpisy
@@ -3140,95 +3117,7 @@ function edytujProtokol() {
   // Zalogowany profil (kod w pamięci urządzenia): bez PIN-u, edycja podpisana nazwą profilu
   if (typeof authCanEdit === 'function' && authCanEdit()) { _pokazFormularzEdycji(p, authNazwa()); return; }
   if (window._auth && window._auth.ok) { toast('🔒 Brak uprawnień do edycji protokołów — poproś administratora', 1); return; }
-  // Brak profilu na urządzeniu: dotychczasowy PIN
-  _showEdycjaPinModal(p);
-}
-
-function _showEdycjaPinModal(p) {
-  const overlay = document.createElement('div');
-  overlay.id = 'edycjaModal';
-  overlay.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:9000;display:flex;align-items:center;justify-content:center;padding:20px';
-  overlay.innerHTML = `
-    <div style="background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:24px;width:100%;max-width:400px">
-      <div style="font-size:18px;font-weight:800;margin-bottom:6px">✏️ Edycja protokołu</div>
-      <div style="font-size:13px;color:var(--muted);margin-bottom:20px">Podaj swój PIN aby autoryzować zmiany</div>
-      <input id="edycjaPinInput" type="password" inputmode="numeric" placeholder="Twój PIN"
-        style="width:100%;box-sizing:border-box;background:var(--dark);border:1px solid var(--border);border-radius:10px;color:var(--text);font-family:'Barlow',sans-serif;font-size:20px;padding:12px 16px;outline:none;letter-spacing:6px;text-align:center;margin-bottom:16px">
-      <div style="display:flex;gap:8px">
-        <button onclick="document.getElementById('edycjaModal').remove()" style="flex:1;padding:12px;background:var(--surface2);border:1px solid var(--border);border-radius:10px;color:var(--muted);font-family:'Barlow',sans-serif;font-size:14px;cursor:pointer">Anuluj</button>
-        <button onclick="_weryfikujEdycjaPin()" style="flex:2;padding:12px;background:var(--red);border:none;border-radius:10px;color:#fff;font-family:'Barlow Condensed',sans-serif;font-size:16px;font-weight:800;cursor:pointer;letter-spacing:.5px">ZATWIERDŹ</button>
-      </div>
-    </div>
-  `;
-  document.body.appendChild(overlay);
-  setTimeout(() => document.getElementById('edycjaPinInput')?.focus(), 100);
-  document.getElementById('edycjaPinInput').addEventListener('keydown', e => {
-    if (e.key === 'Enter') _weryfikujEdycjaPin();
-  });
-}
-
-async function _weryfikujEdycjaPin() {
-  const pin = (document.getElementById('edycjaPinInput')?.value || '').trim();
-  if (!pin) { toast('⚠️ Podaj PIN'); return; }
-
-  const pinHash = await hashPin(pin);
-
-  // Pobierz świeże piny z serwera
-  const url = localStorage.getItem('serverUrl');
-  if (url) {
-    await new Promise(function(resolve) {
-      const cbName = 'cb_vpin_' + Date.now();
-      const timer = setTimeout(function() { delete window[cbName]; resolve(); }, 5000);
-      window[cbName] = function(r) {
-        clearTimeout(timer);
-        delete window[cbName];
-        if (r && r.status === 'ok' && r.data && Array.isArray(r.data.serwisanci_piny)) {
-          localStorage.setItem(SK_SERWISANCI_PINY, JSON.stringify(r.data.serwisanci_piny));
-        }
-        resolve();
-      };
-      const s = document.createElement('script');
-      s.src = url + '?getKonfig=serwisanci_piny&callback=' + cbName;
-      document.body.appendChild(s);
-    });
-  }
-
-  const piny = getSerwisanciPiny();
-
-  // Szukaj pasującego pinu — obsługuj zarówno zahashowane jak i plaintext (migracja)
-  const serwisant = piny.find(s => {
-    if (!s.pin) return false;
-    if (s.pin.length >= 20) return s.pin === pinHash;      // zahashowany
-    return s.pin === pin;                                    // plaintext (stary)
-  });
-
-  // Sprawdź pin admina
-  const adminPin = getAdminPin();
-  const adminHash = await hashPin(adminPin);
-  const isAdmin = pinHash === adminHash || pin === adminPin;
-
-  if (!serwisant && !isAdmin) {
-    toast('❌ Nieprawidłowy PIN');
-    document.getElementById('edycjaPinInput').value = '';
-    document.getElementById('edycjaPinInput').focus();
-    return;
-  }
-
-  // Jeśli pin był plaintext — zahashuj go teraz i zapisz
-  if (serwisant && serwisant.pin.length < 20) {
-    const pinyAktualne = getSerwisanciPiny();
-    const updated = await Promise.all(pinyAktualne.map(async function(s) {
-      if (s.nazwa === serwisant.nazwa && s.pin.length < 20) {
-        return { nazwa: s.nazwa, pin: await hashPin(s.pin) };
-      }
-      return s;
-    }));
-    saveSerwisanciPiny(updated);
-  }
-
-  const kto = serwisant ? serwisant.nazwa : 'Admin';
-  document.getElementById('edycjaModal').remove();
-  _pokazFormularzEdycji(window._currentDetailProto, kto);
+  toast('🔒 Edycja wymaga zalogowanego profilu — poproś administratora o kod dostępu', 1);
 }
 
 function _pokazFormularzEdycji(p, kto) {
@@ -4243,17 +4132,7 @@ function adminReset() {
   location.reload();
 }
 
-function zmienPin(typ) {
-  const inputId = typ === 'admin' ? 'pinAdminNowy' : 'pinBiuroNowy';
-  const nowy = (document.getElementById(inputId)||{}).value || '';
-  if (nowy.length < 4) { toast('⚠️ PIN musi mieć minimum 4 cyfry!', 1); return; }
-  if (!/^\d+$/.test(nowy)) { toast('⚠️ PIN może zawierać tylko cyfry!', 1); return; }
-  savePinToServer(typ, nowy);
-  document.getElementById(inputId).value = '';
-  toast('✅ PIN ' + (typ==='admin'?'Admin':'Biuro') + ' zmieniony i zapisany na serwerze');
-}
 
-// ── Odśwież select typów w formularzu Nowy ──
 function rebuildTypSelect() {
   const types = getTypes().filter(t => !t.hidden);
   const sel = document.getElementById('typInstalacji');
@@ -4310,14 +4189,25 @@ let _panelWynik = '';
 let _panelObiekt = null;
 let _panelListaCache = null; // cache listy obiektów
 let _panelProtosCache = []; // cache protokołów aktualnie otwartego obiektu
+const _poCache = {}; // ostatnio pobrane protokoły obiektów (po nazwie) — pokazywane od razu przy ponownym wejściu
 
 // ===================== PANEL (LAZY LOAD) =====================
 
 let _panelKatFresh = false;
+let _panelListaTs = 0;   // kiedy ostatnio pobrano listę z serwera (ms)
+let _panelLoading = false;
+function _panelListaZPamieci() {
+  if (_panelListaCache) return;
+  try {
+    const c = JSON.parse(localStorage.getItem('pp_panel_lista_v1') || 'null');
+    if (c && Array.isArray(c.lista) && c.lista.length) _panelListaCache = c.lista;
+  } catch(e) {}
+}
 function panelLoadLista(force) {
   const view = document.getElementById('panelObiektView');
-  if (_biuroKatRows().length) {
-    // katalogi z cache pokazujemy od razu; statusy dociągną się po chwili
+  _panelListaZPamieci();
+  // od razu pokazujemy to, co mamy w pamięci telefonu (lista z ostatniego razu), świeże dane dociągają się w tle
+  if (_biuroKatRows().length || _panelListaCache) {
     panelShowLista(_panelListaCache || []);
   } else {
     view.innerHTML = '<div style="text-align:center;padding:40px;color:var(--muted)">⏳ Ładowanie listy...</div>';
@@ -4326,43 +4216,43 @@ function panelLoadLista(force) {
     _panelKatFresh = true;
     biuroKatLoad(function(){ if (!_panelObiekt) panelShowLista(_panelListaCache || []); });
   }
-  
-  // Jeśli mamy cache i nie wymuszono - użyj cache
-  if (_panelListaCache && !force) {
+
+  // świeża lista (pobrana przed chwilą) — bez ponownego pytania serwera
+  if (_panelListaCache && !force && (Date.now() - _panelListaTs) < 10000) return;
+  if (_panelLoading) return;
+
+  const url = localStorage.getItem('serverUrl');
+  if (!url) {
+    if (!_panelListaCache) _panelListaCache = buildListaFromLocal();
     panelShowLista(_panelListaCache);
     return;
   }
-  
-  const url = localStorage.getItem('serverUrl');
-  if (!url) {
-    // Fallback: użyj lokalnych protokołów
-    const lista = buildListaFromLocal();
-    _panelListaCache = lista;
-    panelShowLista(lista);
-    return;
-  }
-  
+
+  _panelLoading = true;
   const cb = 'cb_lista_' + Date.now();
   const timeout = setTimeout(() => {
     delete window[cb];
-    const lista = buildListaFromLocal();
-    _panelListaCache = lista;
-    panelShowLista(lista);
-  }, 8000);
-  
+    _panelLoading = false;
+    const s = document.getElementById('pl-script'); if (s) s.remove();
+    // serwer nie odpowiedział: zostaje lista z pamięci, a bez niej — lista z lokalnych protokołów
+    if (!_panelListaCache) { _panelListaCache = buildListaFromLocal(); }
+    if (!_panelObiekt) panelShowLista(_panelListaCache);
+  }, 12000);
+
   window[cb] = function(res) {
     clearTimeout(timeout);
     delete window[cb];
+    _panelLoading = false;
     const s = document.getElementById('pl-script');
     if (s) s.remove();
     if (res && res.lista && res.lista.length) {
       _panelListaCache = res.lista;
-      panelShowLista(res.lista);
-    } else {
-      const lista = buildListaFromLocal();
-      _panelListaCache = lista;
-      panelShowLista(lista);
+      _panelListaTs = Date.now();
+      try { localStorage.setItem('pp_panel_lista_v1', JSON.stringify({ t: _panelListaTs, lista: res.lista })); } catch(e) {}
+    } else if (!_panelListaCache) {
+      _panelListaCache = buildListaFromLocal();
     }
+    if (!_panelObiekt) panelShowLista(_panelListaCache);
   };
   const script = document.createElement('script');
   script.id = 'pl-script';
@@ -4418,9 +4308,21 @@ function panelShowLista(lista) {
   if (_useKat) {
     const nk = (n,t) => (n||'').trim().replace(/\s+/g,' ').toLowerCase() + '|' + (t||'').trim().toUpperCase();
     const stat = {};
-    lista.forEach(function(o){ stat[nk(o.obiekt,o.typ)] = o; });
+    const _nn = n => (n||'').trim().replace(/\s+/g,' ').toLowerCase();
+    const aw = {};   // protokoły serwisowe (typ „awaryjny") — dopisujemy do obiektu o tej samej nazwie, niezależnie od jego typu
+    lista.forEach(function(o){
+      if (String(o.typ||'').toLowerCase() === 'awaryjny') { aw[_nn(o.obiekt)] = o; return; }
+      stat[nk(o.obiekt,o.typ)] = o;
+    });
+    const _awUzyte = {};
     lista = _kat.map(function(o){
-      const st = stat[nk(o.obiekt,o.typ)];
+      let st = stat[nk(o.obiekt,o.typ)];
+      const kn = _nn(o.obiekt), a = aw[kn];
+      if (a && !_awUzyte[kn]) {
+        _awUzyte[kn] = 1;
+        if (st) { st = Object.assign({}, st, { count:(Number(st.count)||0)+(Number(a.count)||0), ostatnia:(String(a.ostatnia||'')>String(st.ostatnia||'')?a.ostatnia:st.ostatnia) }); }
+        else st = Object.assign({}, a);
+      }
       return st ? Object.assign({}, st, { obiekt:o.obiekt, typ:o.typ, katalog:o.katalog })
                 : { obiekt:o.obiekt, typ:o.typ, katalog:o.katalog, count:0, ostatnia:'', wynik:'', status:'GRAY' };
     });
@@ -4537,12 +4439,17 @@ function panelShowObiekt(nazwa) {
     return;
   }
 
+  // od razu pokazujemy to, co już mamy (ostatnio otwarte / lokalna historia), a świeże dane dociągają się z serwera
+  const _kk = nazwa.trim().toLowerCase();
+  const pokazane = _poCache[_kk] || local;
+  if (pokazane.length) renderObiektProtos(nazwa, pokazane);
+
   // Lazy load z serwera
   const cb = 'cb_po_' + Date.now();
   const timeout = setTimeout(() => {
     delete window[cb];
-    renderObiektProtos(nazwa, local);
-  }, 8000);
+    if (_panelObiekt === nazwa && !pokazane.length) renderObiektProtos(nazwa, local);
+  }, 12000);
 
   window[cb] = function(res) {
     clearTimeout(timeout);
@@ -4554,8 +4461,9 @@ function panelShowObiekt(nazwa) {
       const serverIds = new Set(res.protokoly.map(p => p.id));
       const merged = [...res.protokoly, ...local.filter(p => !serverIds.has(p.id))];
       merged.sort((a,b) => (b.data||'').localeCompare(a.data||''));
-      renderObiektProtos(nazwa, merged);
-    } else {
+      _poCache[_kk] = merged;
+      if (_panelObiekt === nazwa) renderObiektProtos(nazwa, merged);
+    } else if (_panelObiekt === nazwa && !pokazane.length) {
       renderObiektProtos(nazwa, local);
     }
   };
@@ -4666,66 +4574,13 @@ function resetPhotos() {
 
 // ===================== PIN SERWER =====================
 function serwerPinCheck() {
-  if (window._auth && window._auth.ok && !(typeof authCanAdmin === 'function' && authCanAdmin())) { toast('🔒 Ta zakładka jest tylko dla administratora', 1); return; }
-  if (typeof authCanAdmin === 'function' && authCanAdmin()) { adminUnlocked = true; _biuroUnlocked = true; }
-  if (adminUnlocked) { showScreen("serwer"); document.getElementById("nb-serwer").classList.add("active"); return; }
-  _pinTarget = "serwer";
-  document.getElementById('pinModalTitle').textContent = 'Panel Admin';
-  document.getElementById('pinModalSubtitle').textContent = 'Wprowadź kod PIN';
-  document.getElementById("pinDots").innerHTML = "";
-  document.getElementById("pinError").style.display = "none";
-  window._pinVal = "";
-  renderPinDots();
-  document.getElementById("pinModal").classList.add("open");
+  if (typeof authCanAdmin === 'function' && authCanAdmin()) { adminUnlocked = true; _biuroUnlocked = true; showScreen("serwer"); document.getElementById("nb-serwer").classList.add("active"); return; }
+  toast('🔒 Ta zakładka jest tylko dla administratora', 1);
 }
 
-// ===================== PIN ADMIN =====================
-const ADMIN_PIN_DEFAULT = '1234';
-const BIURO_PIN_DEFAULT = '4321';
-function getAdminPin() { return window._cachedAdminPin || localStorage.getItem('demoapp_pin_admin') || ADMIN_PIN_DEFAULT; }
-function getBiuroPin() { return window._cachedBiuroPin || localStorage.getItem('demoapp_pin_biuro') || BIURO_PIN_DEFAULT; }
-
-function loadPinsFromServer(callback) {
-  const url = localStorage.getItem('serverUrl');
-  if (!url) { if(callback) callback(); return; }
-  const cbName = 'cb_pins_' + Date.now();
-  const timer = setTimeout(function() {
-    delete window[cbName];
-    if (callback) callback();
-  }, 3000);
-  window[cbName] = function(r) {
-    clearTimeout(timer); delete window[cbName];
-    if (r && r.pinAdmin) {
-      window._cachedAdminPin = r.pinAdmin;
-      localStorage.setItem('demoapp_pin_admin', r.pinAdmin);
-    }
-    if (r && r.pinBiuro) {
-      window._cachedBiuroPin = r.pinBiuro;
-      localStorage.setItem('demoapp_pin_biuro', r.pinBiuro);
-    }
-    if (callback) callback();
-  };
-  const s = document.createElement('script');
-  s.src = url + '?getPiny=1&callback=' + cbName;
-  document.body.appendChild(s);
-}
-
-function savePinToServer(typ, val) {
-  localStorage.setItem('demoapp_pin_' + typ, val);
-  if (typ === 'admin') window._cachedAdminPin = val;
-  if (typ === 'biuro') window._cachedBiuroPin = val;
-  const url = localStorage.getItem('serverUrl');
-  if (!url) return;
-  const cbName = 'cb_savepin_' + Date.now();
-  window[cbName] = function() { delete window[cbName]; };
-  const s = document.createElement('script');
-  s.src = url + '?savePin=' + encodeURIComponent(JSON.stringify({typ, val})) + '&callback=' + cbName;
-  document.body.appendChild(s);
-}
-
+// ===================== DOSTĘP (bez PIN-ów — decyduje profil z autoryzacji) =====================
 let adminUnlocked = false;
 
-let _pinTarget = 'admin'; // 'admin', 'serwer', 'biuro'
 
 // ===================== PIN BIURO =====================
 function biuroAction(action, id) {
@@ -4737,118 +4592,18 @@ function biuroAction(action, id) {
 }
 
 function biuroPinCheck(actionCallback) {
-  if (window._auth && window._auth.ok && !(typeof authCanBiuro === 'function' && authCanBiuro())) { toast('🔒 Brak dostępu do Biura — poproś administratora o włączenie', 1); return; }
-  if (typeof authCanBiuro === 'function' && authCanBiuro()) { _biuroUnlocked = true; }
-  if (_biuroUnlocked) {
-    actionCallback();
-    return;
-  }
-  _biuroPendingAction = actionCallback;
-  _pinTarget = 'biuro';
-  document.getElementById('pinModalTitle').textContent = 'Profil Biuro';
-  document.getElementById('pinModalSubtitle').textContent = 'Funkcja dostępna dla profilu Biuro';
-  document.getElementById('pinDots').innerHTML = '';
-  document.getElementById('pinError').style.display = 'none';
-  window._pinVal = '';
-  renderPinDots();
-  document.getElementById('pinModal').classList.add('open');
+  if (typeof authCanBiuro === 'function' && authCanBiuro()) { _biuroUnlocked = true; actionCallback(); return; }
+  toast('🔒 Brak dostępu do Biura — poproś administratora o włączenie', 1);
 }
 
 function adminPinCheck() {
-  if (window._auth && window._auth.ok && !(typeof authCanAdmin === 'function' && authCanAdmin())) { toast('🔒 Ta zakładka jest tylko dla administratora', 1); return; }
-  if (typeof authCanAdmin === 'function' && authCanAdmin()) { adminUnlocked = true; _biuroUnlocked = true; }
-  if (adminUnlocked) {
+  if (typeof authCanAdmin === 'function' && authCanAdmin()) {
+    adminUnlocked = true; _biuroUnlocked = true;
     showScreen('admin');
     document.getElementById('nb-admin').classList.add('active');
     return;
   }
-  loadPinsFromServer(function() {
-    _pinTarget = 'admin';
-    document.getElementById('pinModalTitle').textContent = 'Panel Admin';
-    document.getElementById('pinModalSubtitle').textContent = 'Wprowadź kod PIN';
-    document.getElementById('pinDots').innerHTML = '';
-    document.getElementById('pinError').style.display = 'none';
-    window._pinVal = '';
-    renderPinDots();
-    document.getElementById('pinModal').classList.add('open');
-  });
-}
-
-function pinKey(val) {
-  if (window._pinVal.length >= 8) return;
-  window._pinVal += val;
-  renderPinDots();
-  if (window._pinVal.length === getAdminPin().length && _pinTarget !== 'biuro') {
-    setTimeout(checkPin, 120);
-  } else if (window._pinVal.length === getBiuroPin().length && _pinTarget === 'biuro') {
-    setTimeout(checkPin, 120);
-  }
-}
-
-function pinDel() {
-  window._pinVal = window._pinVal.slice(0, -1);
-  renderPinDots();
-}
-
-function renderPinDots() {
-  const len = (window._pinVal || '').length;
-  const slots = _pinTarget === 'biuro' ? getBiuroPin().length : getAdminPin().length;
-  document.getElementById('pinDots').innerHTML = Array.from({length:slots}, (_,i) =>
-    `<div style="width:16px;height:16px;border-radius:50%;border:2px solid var(--red);
-      background:${i < len ? 'var(--red)' : 'transparent'};transition:background .15s;"></div>`
-  ).join('');
-}
-
-function checkPin() {
-  if (_pinTarget === 'biuro') {
-    if (window._pinVal === getBiuroPin()) {
-      _biuroUnlocked = true;
-      document.getElementById('pinModal').classList.remove('open');
-      document.getElementById('pinModalTitle').textContent = 'Panel Admin';
-      document.getElementById('pinModalSubtitle').textContent = 'Wprowadź kod PIN';
-      toast('🔓 Profil Biuro odblokowany na tę sesję');
-      if (_biuroPendingAction) { _biuroPendingAction(); _biuroPendingAction = null; }
-    } else {
-      document.getElementById('pinError').style.display = 'block';
-      document.getElementById('pinDots').innerHTML = Array.from({length:getBiuroPin().length}, () =>
-        `<div style="width:16px;height:16px;border-radius:50%;border:2px solid #e74c3c;background:#e74c3c;"></div>`
-      ).join('');
-      setTimeout(() => {
-        window._pinVal = '';
-        renderPinDots();
-        document.getElementById('pinError').style.display = 'none';
-      }, 900);
-    }
-    return;
-  }
-  if (window._pinVal === getAdminPin()) {
-    adminUnlocked = true;
-    document.getElementById('pinModal').classList.remove('open');
-    if (_pinTarget === 'serwer') {
-      showScreen('serwer');
-      document.getElementById('nb-serwer').classList.add('active');
-      toast('🔓 Ustawienia serwera odblokowane');
-    } else {
-      showScreen('admin');
-      document.getElementById('nb-admin').classList.add('active');
-      toast('🔓 Panel Admin odblokowany');
-    }
-  } else {
-    document.getElementById('pinError').style.display = 'block';
-    document.getElementById('pinDots').innerHTML = Array.from({length:getAdminPin().length}, () =>
-      `<div style="width:16px;height:16px;border-radius:50%;border:2px solid #e74c3c;background:#e74c3c;"></div>`
-    ).join('');
-    setTimeout(() => {
-      window._pinVal = '';
-      renderPinDots();
-      document.getElementById('pinError').style.display = 'none';
-    }, 900);
-  }
-}
-
-function closePinModal() {
-  document.getElementById('pinModal').classList.remove('open');
-  window._pinVal = '';
+  toast('🔒 Ta zakładka jest tylko dla administratora', 1);
 }
 
 // Zablokuj Admin po wyjściu z zakładki
@@ -5123,13 +4878,23 @@ function biuroRender() {
   el.innerHTML = '<div style="text-align:center;padding:30px;color:var(--muted)">⏳ Ładowanie...</div>';
 
   const doRender = function() {
-    biuroKatLoad(function() { biuroLoadStatus(function() { _biuroRenderInner(); }); });
+    // 1) od razu z pamięci telefonu (statusy + katalogi z ostatniego razu)
+    try { const ls = JSON.parse(localStorage.getItem(BIURO_SK) || 'null'); if (ls && typeof ls === 'object') _biuroStatusCache = ls; } catch(e) {}
+    _biuroRenderInner();
+    // 2) w tle: świeże katalogi i statusy; ekran przerysowujemy tylko, gdy coś się zmieniło
+    const snap = function() { return (localStorage.getItem('pp_kat_cache') || '').length + '|' + (localStorage.getItem(BIURO_SK) || ''); };
+    const przed = snap();
+    let n = 2;
+    const fin = function() { if (--n === 0 && snap() !== przed) _biuroRenderInner(); };
+    biuroKatLoad(fin);
+    biuroLoadStatus(fin);
   };
 
   // Jeśli allProtokoly puste — załaduj z serwera najpierw
   if (!allProtokoly.length) {
     const url = localStorage.getItem('serverUrl');
     if (!url) { doRender(); return; }
+    if (protokoly.length) doRender();   // od razu pokaż lokalne protokoły, serwer dołoży resztę
     const cbName = 'cb_biuro_list_' + Date.now();
     const timer = setTimeout(function() {
       doRender();   // wolny serwer: pokaż lokalne dane od razu; callback zostaje, więc dane z serwera dołożą się po dojściu
@@ -7194,6 +6959,29 @@ function loadJsPDF(callback) {
   tryLoad();
 }
 
+function fontCacheGet(cb) {
+  if (!window.caches) { cb(null, null); return; }
+  caches.open('pp-fonts-v1').then(function(c) {
+    return Promise.all([c.match('/__pp_font_n'), c.match('/__pp_font_b')]);
+  }).then(function(r) {
+    if (r[0] && r[1]) return Promise.all([r[0].text(), r[1].text()]).then(function(t) { cb(t[0], t[1]); });
+    cb(null, null);
+  }).catch(function() { cb(null, null); });
+}
+function fontCachePut(n, b) {
+  if (!window.caches) return;
+  caches.open('pp-fonts-v1').then(function(c) {
+    return Promise.all([c.put('/__pp_font_n', new Response(n)), c.put('/__pp_font_b', new Response(b))]);
+  }).catch(function(){});
+}
+// jednorazowo po starcie: stare czcionki z localStorage (ok. 3 MB) przenosimy do Cache API
+setTimeout(function() {
+  try {
+    var n = localStorage.getItem('pp_font_noto_n'), b = localStorage.getItem('pp_font_noto_b');
+    if (n && b && window.caches) { fontCachePut(n, b); setTimeout(function(){ try { localStorage.removeItem('pp_font_noto_n'); localStorage.removeItem('pp_font_noto_b'); } catch(e){} }, 3000); }
+  } catch(e) {}
+}, 4000);
+
 function _loadPolishFont(callback) {
   if (window._jspdfFontReady) { callback(null); return; }
 
@@ -7214,7 +7002,7 @@ function _loadPolishFont(callback) {
     callback(null);
   }
 
-  function applyFont(normalB64, boldB64) {
+  function applyFont(normalB64, boldB64, zCache) {
     try {
       var jsPDF = (window.jspdf && window.jspdf.jsPDF) || window.jsPDF;
       jsPDF.API.events.push(['addFonts', function(){
@@ -7227,18 +7015,23 @@ function _loadPolishFont(callback) {
       window._jspdfFontName  = 'NotoSans';
       window._jspdfNeedsPl   = false;
       // Zapisz w cache
-      try { localStorage.setItem(CACHE_KEY_N, normalB64); localStorage.setItem(CACHE_KEY_B, boldB64); } catch(e){}
+      if (!zCache) fontCachePut(normalB64, boldB64);   // do Cache API; stare kopie z localStorage znikają (ok. 3 MB mniej do wczytania przy starcie)
+      try { localStorage.removeItem(CACHE_KEY_N); localStorage.removeItem(CACHE_KEY_B); } catch(e){}
       callback(null);
     } catch(e) { fallback(); }
   }
 
-  // Sprawdź cache
-  try {
-    var cn = localStorage.getItem(CACHE_KEY_N);
-    var cb = localStorage.getItem(CACHE_KEY_B);
-    if (cn && cb) { applyFont(cn, cb); return; }
-  } catch(e){}
-
+  // Sprawdź cache: Cache API (nie zapełnia localStorage), potem stary localStorage (jednorazowa migracja)
+  fontCacheGet(function(cn, cb) {
+    if (cn && cb) { applyFont(cn, cb, true); return; }
+    try {
+      var on = localStorage.getItem(CACHE_KEY_N), ob = localStorage.getItem(CACHE_KEY_B);
+      if (on && ob) { applyFont(on, ob); return; }
+    } catch(e){}
+    pobierzFont();
+  });
+  return;
+  function pobierzFont() {
   // Pobierz font z CDN (TTF — jedyny format obsługiwany przez jsPDF)
   var sources = [
     'https://cdn.jsdelivr.net/gh/google/fonts/ofl/notosans/static/',
@@ -7257,6 +7050,7 @@ function _loadPolishFont(callback) {
       .catch(trySrc);
   }
   trySrc();
+  }
 }
 
 function generatePDFCurrent() {
@@ -8216,35 +8010,6 @@ function _doGeneratePDF(p) {
     </div>
     <div id="serwisModalBody"></div>
   </div>
-</div>
-
-<!-- MODAL PIN ADMIN -->
-<div class="modal-overlay" id="pinModal">
-  <div class="modal" style="max-width:320px;padding:32px 24px 28px;text-align:center">
-    <div style="font-size:36px;margin-bottom:6px">🔒</div>
-    <div id="pinModalTitle" style="font-family:'Barlow Condensed',sans-serif;font-size:22px;font-weight:800;margin-bottom:4px">Panel Admin</div>
-    <div id="pinModalSubtitle" style="font-size:13px;color:var(--muted);margin-bottom:28px">Wprowadź kod PIN</div>
-
-    <div style="display:flex;justify-content:center;gap:14px;margin-bottom:24px" id="pinDots"></div>
-
-    <div style="color:#e74c3c;font-size:12px;margin-bottom:16px;display:none" id="pinError">❌ Nieprawidłowy PIN</div>
-
-    <!-- Klawiatura -->
-    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:240px;margin:0 auto">
-      <button class="pin-btn" onclick="pinKey('1')">1</button>
-      <button class="pin-btn" onclick="pinKey('2')">2</button>
-      <button class="pin-btn" onclick="pinKey('3')">3</button>
-      <button class="pin-btn" onclick="pinKey('4')">4</button>
-      <button class="pin-btn" onclick="pinKey('5')">5</button>
-      <button class="pin-btn" onclick="pinKey('6')">6</button>
-      <button class="pin-btn" onclick="pinKey('7')">7</button>
-      <button class="pin-btn" onclick="pinKey('8')">8</button>
-      <button class="pin-btn" onclick="pinKey('9')">9</button>
-      <button class="pin-btn pin-del" onclick="closePinModal()" style="font-size:13px;color:var(--muted)">Anuluj</button>
-      <button class="pin-btn" onclick="pinKey('0')">0</button>
-      <button class="pin-btn pin-del" onclick="pinDel()">⌫</button>
-    </div>
-</div>
 </div>
 
 <!-- ══════════════════════════════════════════════════════════════ -->
@@ -9396,6 +9161,19 @@ function _sigThumb(id) {
 }
 function sigGet(id) { return _sigData[id] || ''; }
 function sigSet(id, data) { _sigData[id] = (data && /^data:image\/png/.test(data)) ? data : ''; _sigThumb(id); }
+// własny podpis serwisanta — zapisany tylko w tym telefonie (Info → Twój podpis)
+function sigMojGet() { try { const v = localStorage.getItem('pp_moj_podpis') || ''; return /^data:image\/png/.test(v) ? v : ''; } catch(e) { return ''; } }
+function sigUsunMojego() {
+  if (sigMojGet() && !confirm('Usunąć zapisany podpis z tego telefonu?')) return;
+  try { localStorage.removeItem('pp_moj_podpis'); } catch(e) {}
+  sigClear('sigMoj'); toast('🗑️ Podpis usunięty');
+}
+function sigUzyjMojego() {
+  const p = sigMojGet();
+  if (!p) { toast('Najpierw zapisz swój podpis: Info → Twój podpis', 1); try { showScreen('info'); } catch(e) {} return; }
+  sigSet('sigSerw', p); toast('✅ Wstawiono Twój podpis');
+}
+try { _sigData.sigMoj = sigMojGet(); _sigThumb('sigMoj'); } catch(e) {}
 function sigClear(id) { sigSet(id, ''); }
 
 function _sigPadDraw(st, c) {
@@ -9425,7 +9203,7 @@ function _sigExport(st, c) {
 }
 function sigOtworz(id) {
   if (document.getElementById('sigOverlay')) return;
-  const tytul = id === 'sigSerw' ? 'Podpis serwisanta' : 'Podpis zleceniodawcy / przedstawiciela obiektu';
+  const tytul = id === 'sigSerw' ? 'Podpis serwisanta' : id === 'sigMoj' ? 'Twój podpis (zapisze się w tym telefonie)' : 'Podpis zleceniodawcy / przedstawiciela obiektu';
   const ov = document.createElement('div'); ov.id = 'sigOverlay';
   ov.style.cssText = 'position:fixed;left:0;top:0;background:#16161f;z-index:100000;display:flex;flex-direction:column;box-sizing:border-box;padding:8px;gap:8px;touch-action:none;user-select:none;-webkit-user-select:none';
   ov.innerHTML = '<div style="display:flex;align-items:center;gap:8px;color:#fff;font-weight:700;font-size:15px"><span style="flex:1">✍️ ' + tytul + '</span>' +
@@ -9465,7 +9243,7 @@ function sigOtworz(id) {
   }
   ov.querySelector('#sigBtnWyczysc').onclick = function() { st.strokes = []; st.cur = null; _sigPadDraw(st, c); };
   ov.querySelector('#sigBtnAnuluj').onclick = zamknij;
-  ov.querySelector('#sigBtnGotowe').onclick = function() { if (st.strokes.length) sigSet(id, _sigExport(st, c)); zamknij(); };
+  ov.querySelector('#sigBtnGotowe').onclick = function() { if (st.strokes.length) { sigSet(id, _sigExport(st, c)); if (id === 'sigMoj' && _sigData.sigMoj) { try { localStorage.setItem('pp_moj_podpis', _sigData.sigMoj); toast('✅ Podpis zapisany w tym telefonie'); } catch(e) { toast('❌ Nie udało się zapisać podpisu (pełna pamięć telefonu)', 1); } } } zamknij(); };
   window.addEventListener('resize', layout);
   layout(); setTimeout(layout, 350); setTimeout(layout, 900);   // po przejściu w pełny ekran / obrót
 }
@@ -9860,3 +9638,265 @@ function sigPdf(doc, data, cx, yBottom, maxW, maxH, left) {
 
 </body>
 </html>
+// ===== build 184: panel zgłoszeń awarii (Biuro → 🚨 Zgłoszenia) =====
+function _zglJp(params,ms){
+  return new Promise(function(resolve){
+    var url=localStorage.getItem('serverUrl')||''; if(!url){ resolve(null); return; }
+    var cb='cb_zgl_'+Date.now()+'_'+Math.floor(Math.random()*1e6), done=false, sc=document.createElement('script'), tm;
+    function fin(v){ if(done) return; done=true; clearTimeout(tm); try{ delete window[cb]; }catch(e){ window[cb]=undefined; } if(sc.parentNode) sc.parentNode.removeChild(sc); resolve(v); }
+    tm=setTimeout(function(){ fin(null); }, ms||15000);
+    window[cb]=function(r){ fin(r||null); }; sc.onerror=function(){ fin(null); };
+    var q=Object.keys(params).map(function(k){ return encodeURIComponent(k)+'='+encodeURIComponent(params[k]); }).join('&');
+    sc.src=url+(url.indexOf('?')<0?'?':'&')+q+'&callback='+cb;
+    document.body.appendChild(sc);
+  });
+}
+var _zglDane = [], _zglMeta = {}, _zglFiltr = 'Nowe', _zglOtw = {}, _zglSK = 'pp_zgl_cache_v1', _zglMK = 'pp_zgl_meta_v1', _zglObjMap = null;
+var ZGL_STATUSY = ['Nowe','W realizacji','Zamknięte'];
+function _zglE(x){ return _biuroEsc(x); }
+function _zglSt(z){ return ZGL_STATUSY.indexOf(z.status)>=0 ? z.status : 'Nowe'; }
+function zglOtworz(){ biuroPinCheck(function(){ showScreen('zgl'); }); }
+function _zglCacheLoad(){
+  if(!_zglDane.length){ try{ var c=JSON.parse(localStorage.getItem(_zglSK)||'null'); if(c&&c.length) _zglDane=c; }catch(e){} }
+  try{ var m=JSON.parse(localStorage.getItem(_zglMK)||'null'); if(m&&typeof m==='object') _zglMeta=m; }catch(e){}
+}
+function zglLoad(force){
+  _zglCacheLoad(); zglRender();
+  var info=document.getElementById('zglInfo'); if(info) info.textContent='Ładowanie z serwera…';
+  _zglJp({getKonfig:'zgl_meta'},15000).then(function(r){
+    if(r && r.status==='ok' && r.data && r.data.zgl_meta && typeof r.data.zgl_meta==='object' && !Array.isArray(r.data.zgl_meta)){
+      _zglMeta=r.data.zgl_meta; try{ localStorage.setItem(_zglMK,JSON.stringify(_zglMeta)); }catch(e){}
+      zglRender();
+    }
+  });
+  _zglJp({getZgloszenia:'1'},15000).then(function(r){
+    if(r && r.ok && Array.isArray(r.zgloszenia)){
+      _zglDane=r.zgloszenia;
+      try{ localStorage.setItem(_zglSK,JSON.stringify(_zglDane)); }catch(e){}
+      zglRender();
+    } else if(info){ info.textContent='⚠️ Brak połączenia — pokazuję ostatnio pobrane'; }
+  });
+}
+// zapis metadanych (powód zamknięcia, przypisanie do harmonogramu): pobierz najnowsze → scal jedno zgłoszenie → zapisz
+function _zglMetaZapisz(ticket, patch){
+  return _zglJp({getKonfig:'zgl_meta'},15000).then(function(r){
+    var m=(r && r.status==='ok' && r.data && r.data.zgl_meta && typeof r.data.zgl_meta==='object' && !Array.isArray(r.data.zgl_meta)) ? r.data.zgl_meta : _zglMeta;
+    m=Object.assign({},m); m[ticket]=Object.assign({},m[ticket]||{},patch);
+    return _zglJp({saveKonfig:'zgl_meta',val:encodeURIComponent(JSON.stringify(m))},15000).then(function(w){
+      if(w && w.ok){ _zglMeta=m; try{ localStorage.setItem(_zglMK,JSON.stringify(m)); }catch(e){} return true; }
+      return false;
+    });
+  });
+}
+function _zglKolor(st){ return st==='Zamknięte'?'#2ecc71':(st==='W realizacji'?'#f1c40f':'#e74c3c'); }
+function _zglLiczby(){ var n={Nowe:0,'W realizacji':0,'Zamknięte':0}; _zglDane.forEach(function(z){ n[_zglSt(z)]++; }); return n; }
+function zglBadge(){
+  var b=document.getElementById('zglBadge'); if(!b) return;
+  var n=_zglLiczby().Nowe; if(n>0){ b.textContent=n; b.style.display=''; } else b.style.display='none';
+}
+function zglSetFiltr(f){ _zglFiltr=f; var s=document.getElementById('zglSearch'); if(s&&f!=='Szukaj') s.value=''; zglRender(); if(f==='Szukaj'&&s) setTimeout(function(){ s.focus(); },50); }
+function zglToggle(t){ _zglOtw[t]=!_zglOtw[t]; zglRender(); }
+function _zglTicketBy(enc){ var t=decodeURIComponent(enc), z=null; _zglDane.forEach(function(x){ if(x.ticket===t) z=x; }); return z; }
+function _zglZamTxt(m){
+  if(!m||!m.zam) return '';
+  var z=m.zam, t='';
+  if(z.powod==='protokol') t='protokół '+_zglE(z.nr||'')+(z.typ?' ('+_zglE(z.typ)+')':'')+(z.pdata?' z '+_zglE(z.pdata):'');
+  else if(z.powod==='zdalnie') t='usterka naprawiona zdalnie';
+  else t='usterka nie wymaga ingerencji serwisu';
+  return '✔️ Zamknięto: '+t+(z.kiedy?' · '+_zglE(z.kiedy):'');
+}
+function zglRender(){
+  var n=_zglLiczby();
+  var tabs=document.getElementById('zglTabs'); if(!tabs) return;
+  var def=[['Nowe','🔴 Nowe',n.Nowe],['W realizacji','🟡 W realizacji',n['W realizacji']],['Zamknięte','🟢 Zamknięte',null],['Szukaj','🔍 Szukaj zgłoszenia',null]];
+  tabs.innerHTML=def.map(function(d){
+    var on=_zglFiltr===d[0];
+    return '<button onclick="zglSetFiltr(\''+d[0]+'\')" style="flex:1;min-width:70px;background:'+(on?'var(--red)':'var(--surface2)')+';border:1px solid '+(on?'var(--red)':'var(--border)')+';border-radius:8px;color:'+(on?'#fff':'var(--text)')+';font-family:\'Barlow\',sans-serif;font-size:12px;font-weight:700;padding:8px 6px;cursor:pointer">'+d[1]+(d[2]!=null?' ('+d[2]+')':'')+'</button>';
+  }).join('');
+  zglBadge();
+  var sw=document.getElementById('zglSearchWrap'); if(sw) sw.style.display=_zglFiltr==='Szukaj'?'':'none';
+  var q=((document.getElementById('zglSearch')||{}).value||'').toLowerCase().trim();
+  var info=document.getElementById('zglInfo'), box=document.getElementById('zglList'); if(!box) return;
+  var lst=[], txt='';
+  if(_zglFiltr==='Szukaj'){
+    if(q.length<2){ if(info) info.textContent=''; box.innerHTML='<div style="text-align:center;color:var(--muted);padding:40px 12px;font-size:14px">Wpisz numer zgłoszenia awarii z maila (min. 2 znaki).</div>'; return; }
+    lst=_zglDane.filter(function(z){ return [z.ticket,z.obiekt,z.kod,z.opis,z.telefon,z.zglaszajacy].join(' ').toLowerCase().indexOf(q)>=0; }).slice(0,20);
+    txt='Znaleziono: '+lst.length+(lst.length>=20?' (pokazano pierwsze 20 — doprecyzuj numer)':'');
+  } else if(_zglFiltr==='Zamknięte'){
+    var zam=_zglDane.filter(function(z){ return _zglSt(z)==='Zamknięte'; });
+    zam=zam.map(function(z,i){ return {z:z,i:i}; }).sort(function(a,b){
+      var ka=((_zglMeta[a.z.ticket]||{}).zam||{}).ts||0, kb=((_zglMeta[b.z.ticket]||{}).zam||{}).ts||0;
+      return kb-ka || a.i-b.i; }).map(function(x){ return x.z; });
+    lst=zam.slice(0,5);
+    txt='Ostatnie '+lst.length+' z '+zam.length+' zamkniętych. Starsze znajdziesz w „Szukaj zgłoszenia".';
+  } else {
+    lst=_zglDane.filter(function(z){ return _zglSt(z)===_zglFiltr; });
+    txt='Pokazano '+lst.length;
+  }
+  if(info) info.textContent=txt;
+  if(!lst.length){ box.innerHTML='<div style="text-align:center;color:var(--muted);padding:40px 0;font-size:14px">Brak zgłoszeń w tym widoku</div>'; return; }
+  box.innerHTML=lst.map(function(z){
+    var st=_zglSt(z), col=_zglKolor(st), otw=!!_zglOtw[z.ticket], m=_zglMeta[z.ticket]||{};
+    var pr=String(z.priorytet||''), prCol=/pil|wys|awar|krytyc/i.test(pr)?'#e74c3c':'var(--muted)';
+    var tel=String(z.telefon||'').replace(/[^\d+]/g,''), et=encodeURIComponent(z.ticket);
+    var h='<div class="biuro-card" style="background:var(--surface2);border:1px solid var(--border);border-left:4px solid '+col+'">';
+    h+='<div onclick="zglToggle(\''+_zglE(z.ticket)+'\')" style="cursor:pointer">';
+    h+='<div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><div class="biuro-obj" style="flex:1">'+_zglE(z.obiekt||z.kod||'—')+'</div><div style="font-size:11px;font-weight:800;color:'+col+';white-space:nowrap">'+_zglE(st)+'</div></div>';
+    h+='<div class="biuro-meta" style="margin-bottom:6px">'+_zglE(z.data)+' · '+_zglE(z.ticket)+(z.instalacja?' · '+_zglE(z.instalacja):'')+(pr?' · <span style="color:'+prCol+';font-weight:700">'+_zglE(pr)+'</span>':'')+'</div>';
+    h+='<div style="font-size:14px;line-height:1.45;'+(otw?'':'display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden')+'">'+_zglE(z.opis||'')+'</div></div>';
+    if(m.plan) h+='<div style="margin-top:8px;font-size:12px;color:var(--accent);font-weight:700">📅 W harmonogramie: '+_zglE(m.plan.dzien)+(m.plan.osoby&&m.plan.osoby.length?' · '+_zglE(m.plan.osoby.join(', ')):'')+'</div>';
+    if(m.zam) h+='<div style="margin-top:8px;font-size:12px;color:#2ecc71;font-weight:700">'+_zglZamTxt(m)+'</div>';
+    if(otw){
+      h+='<div style="margin-top:10px;font-size:13px;line-height:1.7;color:var(--muted)">';
+      if(z.adres) h+='📍 '+_zglE(z.adres)+'<br>';
+      if(z.kod) h+='🏷️ '+_zglE(z.kod)+'<br>';
+      if(z.zglaszajacy) h+='👤 '+_zglE(z.zglaszajacy)+'<br>';
+      if(z.telefon) h+='📞 <a href="tel:'+_zglE(tel)+'" style="color:var(--accent);font-weight:700">'+_zglE(z.telefon)+'</a><br>';
+      if(z.zdjecia) h+='📷 Zdjęć: '+_zglE(z.zdjecia)+' <span style="font-size:11px">(w mailu ze zgłoszeniem)</span><br>';
+      h+='</div>';
+    }
+    if(st!=='Zamknięte') h+='<button onclick="zglPlanOtworz(\''+et+'\')" style="width:100%;margin-top:10px;background:var(--surface);border:1px solid var(--accent);border-radius:8px;color:var(--accent);font-family:\'Barlow\',sans-serif;font-size:12px;font-weight:800;padding:9px;cursor:pointer">📅 Przypisz do serwisu w harmonogramie</button>';
+    h+='<div style="display:flex;gap:6px;margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,.07)">';
+    ZGL_STATUSY.forEach(function(s){
+      var on=s===st;
+      h+='<button '+(on?'disabled ':'')+'onclick="zglZmien(\''+et+'\',\''+s+'\')" style="flex:1;background:'+(on?_zglKolor(s):'var(--surface)')+';border:1px solid '+_zglKolor(s)+';border-radius:8px;color:'+(on?'#000':'var(--text)')+';font-family:\'Barlow\',sans-serif;font-size:11px;font-weight:800;padding:8px 2px;cursor:'+(on?'default':'pointer')+'">'+s+'</button>';
+    });
+    h+='</div></div>';
+    return h;
+  }).join('');
+}
+// ── okno modalne (własne) ──
+function _zglModalOtworz(html){
+  _zglModalZamknij();
+  var d=document.createElement('div'); d.id='zglModal';
+  d.style.cssText='position:fixed;left:0;top:0;right:0;bottom:0;background:rgba(0,0,0,.7);z-index:500;display:flex;align-items:center;justify-content:center;padding:14px';
+  d.innerHTML='<div style="background:var(--surface);border:1px solid var(--border);border-radius:14px;max-width:440px;width:100%;max-height:88vh;overflow-y:auto;padding:16px">'+html+'</div>';
+  d.onclick=function(e){ if(e.target===d) _zglModalZamknij(); };
+  document.body.appendChild(d);
+}
+function _zglModalZamknij(){ var d=document.getElementById('zglModal'); if(d&&d.parentNode) d.parentNode.removeChild(d); }
+var _zglPend=null;
+function _zglBtn(label,onclick,kolor,id){
+  return '<button '+(id?'id="'+id+'" ':'')+'onclick="'+onclick+'" style="flex:1;background:'+(kolor||'var(--surface2)')+';border:1px solid '+(kolor||'var(--border)')+';border-radius:8px;color:'+(kolor?'#000':'var(--text)')+';font-family:\'Barlow\',sans-serif;font-size:14px;font-weight:800;padding:12px 8px;cursor:pointer">'+label+'</button>';
+}
+// ── zmiana statusu z potwierdzeniem ──
+function zglZmien(et,status){
+  var z=_zglTicketBy(et); if(!z) return;
+  if(status==='Zamknięte'){ zglZamknijOkno(z); return; }
+  _zglPend={ticket:z.ticket,status:status};
+  _zglModalOtworz('<div style="font-family:\'Barlow Condensed\',sans-serif;font-size:20px;font-weight:800;margin-bottom:8px">Zmienić status zgłoszenia?</div>'+
+    '<div style="font-size:14px;line-height:1.5;margin-bottom:14px">'+_zglE(z.ticket)+' · '+_zglE(z.obiekt||z.kod)+'<br><span style="color:var(--muted)">'+_zglE(_zglSt(z))+'</span> → <b style="color:'+_zglKolor(status)+'">'+_zglE(status)+'</b></div>'+
+    '<div style="display:flex;gap:8px">'+_zglBtn('Anuluj','_zglModalZamknij()')+_zglBtn('Tak, zmień','zglPotwierdz()',_zglKolor(status))+'</div>');
+}
+function zglPotwierdz(){
+  var p=_zglPend; _zglModalZamknij(); if(!p) return;
+  _zglUstawStatus(p.ticket,p.status,null);
+}
+function _zglUstawStatus(ticket,status,zamPatch){
+  var z=null; _zglDane.forEach(function(x){ if(x.ticket===ticket) z=x; }); if(!z) return;
+  var stary=z.status; z.status=status; zglRender();
+  try{ localStorage.setItem(_zglSK,JSON.stringify(_zglDane)); }catch(e){}
+  _zglJp({updateZgloszenieStatus:encodeURIComponent(JSON.stringify({ticket:ticket,status:status}))},15000).then(function(r){
+    if(r && r.ok){
+      toast('✅ '+ticket+': '+status);
+      if(zamPatch) _zglMetaZapisz(ticket,{zam:zamPatch}).then(function(ok){ if(!ok) toast('⚠️ Status zapisany, ale nie zapisano powodu zamknięcia',1); zglRender(); });
+    } else { z.status=stary; zglRender(); toast('❌ Nie zapisano statusu — spróbuj ponownie',1); }
+  });
+}
+// ── zamykanie: wybór powodu / protokołu ──
+function _zglNorm(s){ return String(s||'').toLowerCase().replace(/\s+/g,' ').trim(); }
+function _zglDataIso(s){ s=String(s||''); var m=s.match(/(\d{4})-(\d{2})-(\d{2})/); if(m) return m[1]+m[2]+m[3]; m=s.match(/(\d{1,2})[.\/](\d{1,2})[.\/](\d{4})/); if(m) return m[3]+('0'+m[2]).slice(-2)+('0'+m[1]).slice(-2); return ''; }
+function _zglObjNames(z){
+  var names={}; if(z.obiekt) names[_zglNorm(z.obiekt)]=1;
+  (_zglObjMap||[]).forEach(function(o){ if(o.kod && String(o.kod).toUpperCase()===String(z.kod||'').toUpperCase()){ names[_zglNorm(o.obiekt)]=1; if(o.nazwaOf) names[_zglNorm(o.nazwaOf)]=1; } });
+  return names;
+}
+function _zglProtoDla(z){
+  var names=_zglObjNames(z), all=[]; try{ all=_histSerwer(); }catch(e){ all=[]; }
+  var out=all.filter(function(p){ return p && names[_zglNorm(p.obiekt)]; });
+  out.sort(function(a,b){ return _zglDataIso(b.data).localeCompare(_zglDataIso(a.data)); });
+  return out.slice(0,20);
+}
+function zglZamknijOkno(z){
+  var render=function(){
+    var pr=_zglProtoDla(z); _zglPend={ticket:z.ticket,protos:pr,sel:null};
+    var h='<div style="font-family:\'Barlow Condensed\',sans-serif;font-size:20px;font-weight:800;margin-bottom:4px">Który protokół zamyka zgłoszenie?</div>'+
+      '<div style="font-size:13px;color:var(--muted);margin-bottom:10px">'+_zglE(z.ticket)+' · '+_zglE(z.obiekt||z.kod)+'</div>';
+    if(pr.length){
+      h+='<div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px">Protokoły tego obiektu (najnowsze)</div>';
+      pr.forEach(function(p,i){ h+='<button class="zglPick" id="zglPick'+i+'" onclick="zglWybierz('+i+')" style="display:block;width:100%;text-align:left;background:var(--surface2);border:2px solid var(--border);border-radius:8px;color:var(--text);font-family:\'Barlow\',sans-serif;font-size:13px;padding:9px 11px;margin-bottom:5px;cursor:pointer"><b>'+_zglE(p.nr||'-')+'</b> · '+_zglE(p.typ||'')+' · '+_zglE(p.data||'')+'<br><span style="color:var(--muted);font-size:12px">'+_zglE(p.serwisant||'')+'</span></button>'; });
+    } else h+='<div style="font-size:13px;color:var(--muted);margin-bottom:8px">Brak protokołów tego obiektu na liście.</div>';
+    h+='<div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin:10px 0 6px">Albo</div>'+
+      '<button class="zglPick" id="zglPickZ" onclick="zglWybierz(\'zdalnie\')" style="display:block;width:100%;text-align:left;background:var(--surface2);border:2px solid var(--border);border-radius:8px;color:var(--text);font-family:\'Barlow\',sans-serif;font-size:13px;font-weight:700;padding:10px 11px;margin-bottom:5px;cursor:pointer">🛠️ Usterka naprawiona zdalnie</button>'+
+      '<button class="zglPick" id="zglPickB" onclick="zglWybierz(\'bez\')" style="display:block;width:100%;text-align:left;background:var(--surface2);border:2px solid var(--border);border-radius:8px;color:var(--text);font-family:\'Barlow\',sans-serif;font-size:13px;font-weight:700;padding:10px 11px;margin-bottom:12px;cursor:pointer">✅ Usterka nie wymaga ingerencji serwisu</button>'+
+      '<div style="display:flex;gap:8px">'+_zglBtn('Anuluj','_zglModalZamknij()')+'<button id="zglOkBtn" disabled onclick="zglZamknijPotwierdz()" style="flex:1;background:#555;border:none;border-radius:8px;color:#000;font-family:\'Barlow\',sans-serif;font-size:14px;font-weight:800;padding:12px 8px;cursor:not-allowed">Zamknij zgłoszenie</button></div>';
+    _zglModalOtworz(h);
+  };
+  if(_zglObjMap) render();
+  else _zglJp({qrObiekty:'1'},12000).then(function(r){ var l=r&&(r.obiekty||r.lista||r.data); _zglObjMap=Array.isArray(l)?l:(Array.isArray(r)?r:[]); render(); });
+}
+function zglWybierz(w){
+  if(!_zglPend) return; _zglPend.sel=w;
+  Array.prototype.forEach.call(document.querySelectorAll('.zglPick'),function(b){ b.style.borderColor='var(--border)'; b.style.background='var(--surface2)'; });
+  var id=(w==='zdalnie')?'zglPickZ':(w==='bez'?'zglPickB':'zglPick'+w), el=document.getElementById(id);
+  if(el){ el.style.borderColor='#2ecc71'; el.style.background='rgba(46,204,113,.15)'; }
+  var ok=document.getElementById('zglOkBtn'); if(ok){ ok.disabled=false; ok.style.background='#2ecc71'; ok.style.cursor='pointer'; }
+}
+function zglZamknijPotwierdz(){
+  var p=_zglPend; if(!p||p.sel===null||p.sel===undefined) return; _zglModalZamknij();
+  var d=new Date(), kiedy=('0'+d.getDate()).slice(-2)+'.'+('0'+(d.getMonth()+1)).slice(-2)+'.'+d.getFullYear()+' '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);
+  var zam={ts:d.getTime(),kiedy:kiedy};
+  if(p.sel==='zdalnie') zam.powod='zdalnie';
+  else if(p.sel==='bez') zam.powod='bez_serwisu';
+  else { var pr=p.protos[p.sel]||{}; zam.powod='protokol'; zam.id=pr.id||''; zam.nr=pr.nr||''; zam.typ=pr.typ||''; zam.pdata=pr.data||''; }
+  _zglUstawStatus(p.ticket,'Zamknięte',zam);
+}
+// ── przypisanie do harmonogramu ──
+function zglPlanOtworz(et){
+  var z=_zglTicketBy(et); if(!z) return;
+  if(typeof plGetKat!=='function'||typeof plGetOsoby!=='function'){ toast('Harmonogram niedostępny',1); return; }
+  var kats=plGetKat(), osoby=plGetOsoby(), auta=(typeof plGetAuta==='function'?plGetAuta():[]);
+  var def=kats.filter(function(k){ return /serwis|awari|przegl/i.test(k.nazwa); })[0]||kats[0]||{};
+  var t=new Date(); t.setDate(t.getDate()+1);
+  var dk=t.getFullYear()+'-'+('0'+(t.getMonth()+1)).slice(-2)+'-'+('0'+t.getDate()).slice(-2);
+  _zglPend={ticket:z.ticket,osoby:{}};
+  var inp='width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:14px;padding:10px;box-sizing:border-box;margin-bottom:10px;font-family:\'Barlow\',sans-serif';
+  var h='<div style="font-family:\'Barlow Condensed\',sans-serif;font-size:20px;font-weight:800;margin-bottom:4px">📅 Przypisz do harmonogramu</div>'+
+    '<div style="font-size:13px;color:var(--muted);margin-bottom:10px">'+_zglE(z.ticket)+' · '+_zglE(z.obiekt||z.kod)+'</div>'+
+    '<label style="font-size:11px;color:var(--muted);text-transform:uppercase">Dzień</label><input type="date" id="zglPlD" value="'+dk+'" style="'+inp+'">'+
+    '<label style="font-size:11px;color:var(--muted);text-transform:uppercase">Kategoria</label><select id="zglPlK" style="'+inp+'">'+kats.map(function(k){ return '<option value="'+_zglE(k.id)+'"'+(k.id===def.id?' selected':'')+'>'+_zglE(k.nazwa)+'</option>'; }).join('')+'</select>'+
+    '<div style="font-size:11px;color:var(--muted);text-transform:uppercase;margin-bottom:6px">Kto jedzie</div><div style="margin-bottom:10px">'+
+    (osoby.length?osoby.map(function(o,i){ return '<button id="zglPlO'+i+'" onclick="zglPlOsoba('+i+')" style="display:inline-block;margin:0 6px 6px 0;background:var(--surface2);border:2px solid var(--border);border-radius:8px;color:var(--text);font-family:\'Barlow\',sans-serif;font-size:13px;font-weight:700;padding:8px 12px;cursor:pointer">'+_zglE(o)+'</button>'; }).join(''):'<span style="color:var(--muted);font-size:13px">Brak osób w ustawieniach harmonogramu</span>')+'</div>'+
+    (auta.length?'<label style="font-size:11px;color:var(--muted);text-transform:uppercase">Auto (opcjonalnie)</label><select id="zglPlA" style="'+inp+'"><option value="">—</option>'+auta.map(function(a){ return '<option value="'+_zglE(a)+'">'+_zglE(a)+'</option>'; }).join('')+'</select>':'')+
+    '<label style="font-size:11px;color:var(--muted);text-transform:uppercase">Uwagi</label><textarea id="zglPlU" rows="3" style="'+inp+'">🚨 Zgłoszenie '+_zglE(z.ticket)+': '+_zglE(String(z.opis||'').slice(0,200))+'</textarea>'+
+    '<div style="display:flex;gap:8px">'+_zglBtn('Anuluj','_zglModalZamknij()')+_zglBtn('Dodaj do harmonogramu','zglPlanZapisz()','#2ecc71')+'</div>';
+  _zglPend.osobyList=osoby; _zglModalOtworz(h);
+}
+function zglPlOsoba(i){
+  var o=_zglPend.osobyList[i], b=document.getElementById('zglPlO'+i); _zglPend.osoby[o]=!_zglPend.osoby[o];
+  b.style.borderColor=_zglPend.osoby[o]?'var(--red)':'var(--border)'; b.style.background=_zglPend.osoby[o]?'rgba(220,53,69,.15)':'var(--surface2)';
+}
+function zglPlanZapisz(){
+  var p=_zglPend; if(!p) return;
+  var z=null; _zglDane.forEach(function(x){ if(x.ticket===p.ticket) z=x; }); if(!z) return;
+  var dzien=document.getElementById('zglPlD').value, katId=document.getElementById('zglPlK').value;
+  var osoby=Object.keys(p.osoby).filter(function(k){ return p.osoby[k]; });
+  var autoEl=document.getElementById('zglPlA'), auto=autoEl?autoEl.value:'';
+  var uwagi=document.getElementById('zglPlU').value.trim();
+  if(!dzien){ toast('Wybierz dzień',1); return; }
+  var kat=plGetKat().filter(function(k){ return k.id===katId; })[0]||{};
+  _zglModalZamknij(); toast('⏳ Zapisuję w harmonogramie…');
+  planerLoadFromServer(function(){
+    var wpisy=plGetWpisy(); if(!wpisy[dzien]) wpisy[dzien]=[];
+    wpisy[dzien].push({katId:katId,osoby:osoby,auto:auto,godziny:kat.noGodziny?null:8,obiekt:(z.obiekt||z.kod||''),uwagi:uwagi});
+    plSaveWpisy(wpisy); plSyncDzien(dzien);
+    _zglMetaZapisz(z.ticket,{plan:{dzien:dzien,osoby:osoby,kat:kat.nazwa||''}}).then(function(){ zglRender(); });
+    try{ planerRender(); }catch(e){}
+    toast('✅ Dodano do harmonogramu: '+dzien);
+  });
+}
+// licznik „Nowe" na przycisku po wejściu do Biura
+(function(){
+  var _sb=window.showScreen;
+  window.showScreen=function(name){ var r=_sb.apply(this,arguments); if(name==='biuro'){ _zglCacheLoad(); zglBadge(); _zglJp({getZgloszenia:'1'},12000).then(function(x){ if(x&&x.ok&&Array.isArray(x.zgloszenia)){ _zglDane=x.zgloszenia; try{localStorage.setItem(_zglSK,JSON.stringify(_zglDane));}catch(e){} zglBadge(); } }); } return r; };
+})();
