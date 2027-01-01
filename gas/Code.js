@@ -904,7 +904,8 @@ function getAllProtokoly(ss) {
     if (name===HARM_SHEET) return;
     // Wyklucz zakładki których nie ma w TYP_MAP (poza DSG)
     if (_tabTypByNazwa(name)) { readTabRows(sheet,_tabTypByNazwa(name)).forEach(function(x){ result.push(x); }); return; }
-    if (name!=="💨 DSG" && !TYP_MAP[name] && !_clCustomTabs(ss)[name]) return;
+    if (name==="💨 DSG") { readDSGRows(sheet).forEach(function(x){ result.push(x); }); return; }
+    if (!TYP_MAP[name] && !_clCustomTabs(ss)[name]) return;
     const isAwaryjnySheet = name === "⚡ Awaryjne";
     const sheetTyp = TYP_MAP[name]||_clCustomTabs(ss)[name]||name;
     const data = sheet.getDataRange().getValues();
