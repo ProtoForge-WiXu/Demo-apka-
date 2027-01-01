@@ -408,6 +408,11 @@ html,body{height:100%;overflow:hidden;font-family:'Barlow',sans-serif;background
 .pp-spot-tip .pp-st-skip{background:none;border:none;color:var(--muted);font-size:12px;font-weight:700;cursor:pointer;padding:4px 0;float:right}
 .pp-spot-tip .pp-st-hint{font-size:11px;color:var(--red2);font-weight:800;text-transform:uppercase;letter-spacing:.4px}
 
+#ppRoleBar{background:var(--surface);border-bottom:1px solid var(--border);padding:8px 16px;display:flex;align-items:center;gap:8px;overflow-x:auto;scrollbar-width:none}
+#ppRoleBar::-webkit-scrollbar{display:none}
+.pp-role-btn{background:var(--surface2);border:1px solid var(--border);border-radius:20px;color:var(--muted);font-size:12px;font-weight:700;padding:7px 14px;cursor:pointer;white-space:nowrap;font-family:'Barlow',sans-serif}
+.pp-role-btn.active{background:var(--red);border-color:var(--red);color:#fff}
+
 /* SERVER SCREEN */
 .info-box{background:var(--dark);border:1px solid var(--border);border-radius:8px;padding:12px 14px;margin-top:12px;}
 .info-box code{font-size:11px;color:var(--muted);line-height:1.8;white-space:pre-wrap;display:block;}
@@ -462,6 +467,14 @@ html,body{height:100%;overflow:hidden;font-family:'Barlow',sans-serif;background
       <div id="authChip" onclick="authChipClick()" style="display:none;font-size:11px;font-weight:700;color:var(--green);margin-top:2px;cursor:pointer"></div>
     </div>
     <button class="sync-btn" onclick="window.open('','_blank')">📊 Excel</button>
+  </div>
+
+  <!-- DEMO: PRZEŁĄCZNIK PODGLĄDU PROFILU -->
+  <div id="ppRoleBar">
+    <span style="font-size:11px;color:var(--muted);font-weight:700;white-space:nowrap">🔍 Sprawdź profile:</span>
+    <button type="button" class="pp-role-btn active" data-role="admin" onclick="ppRoleSwitch('admin')">🛠️ Admin</button>
+    <button type="button" class="pp-role-btn" data-role="biuro" onclick="ppRoleSwitch('biuro')">🏢 Biuro</button>
+    <button type="button" class="pp-role-btn" data-role="serwisant" onclick="ppRoleSwitch('serwisant')">🧰 Serwisant</button>
   </div>
 
   <!-- CONTENT -->
@@ -10012,6 +10025,52 @@ function zglPlanZapisz(){
 })();
 
 // =====================================================================
+// DEMO: PRZEŁĄCZNIK PODGLĄDU PROFILU (admin / biuro / serwisant)
+// Nie dotyka prawdziwego serwera ani localStorage — tylko window._auth
+// w pamięci, żeby pokazać jak wygląda apka z punktu widzenia innej osoby.
+// =====================================================================
+(function(){
+  var DEF_DEMO = { serwisant:{nowy:1,historia:1,panel:1,biuro:0}, biuro:{nowy:0,historia:1,panel:1,biuro:1} };
+  var NAZWY = { biuro:'Anna Kowalska', serwisant:'Tomasz Nowak' };
+
+  function vis(id,show){ var e=document.getElementById(id); if(e) e.style.display=show?'':'none'; }
+
+  window.ppRoleSwitch = function(role){
+    var chip = document.getElementById('authChip');
+    var home = 'nowy';
+    if (role === 'admin') {
+      window._auth = {ok:false,pid:'',tok:'',nazwa:'',rola:''};
+      vis('nb-nowy',true); vis('nb-historia',true); vis('nb-panel',true);
+      vis('nb-admin',true); vis('nb-serwer',true); vis('nb-biuro',false);
+      vis('panelBiuroBtn',true); vis('biuroPlanerBtn',true);
+      if (chip) chip.style.display = 'none';
+      home = 'nowy';
+    } else {
+      var d = DEF_DEMO[role] || DEF_DEMO.serwisant;
+      window._auth = {ok:true,pid:'demo-'+role,tok:'',nazwa:NAZWY[role]+' (podgląd)',rola:role,funkcje:null,exp:null};
+      vis('nb-nowy',!!d.nowy); vis('nb-historia',!!d.historia); vis('nb-panel',!!d.panel);
+      vis('nb-admin',false); vis('nb-serwer',false);
+      vis('nb-biuro', !!d.biuro && !d.panel);
+      vis('panelBiuroBtn', !!d.biuro); vis('biuroPlanerBtn', !!d.biuro);
+      if (chip) { chip.style.display = 'block'; chip.textContent = '👤 '+NAZWY[role]+' (podgląd)'; }
+      home = d.nowy ? 'nowy' : (d.historia ? 'historia' : (d.panel ? 'panel' : 'info'));
+    }
+    var nav = document.querySelector('.bottomnav');
+    if (nav) {
+      var n = nav.querySelectorAll('.nav-btn'), c = 0;
+      for (var i=0;i<n.length;i++){ if (n[i].style.display!=='none') c++; }
+      nav.style.gridTemplateColumns = 'repeat('+Math.max(c,1)+',1fr)';
+    }
+    var btns = document.querySelectorAll('.pp-role-btn');
+    for (var j=0;j<btns.length;j++) btns[j].classList.toggle('active', btns[j].getAttribute('data-role')===role);
+    if (typeof showScreen === 'function') showScreen(home);
+    if (typeof toast === 'function') {
+      toast('👁️ Podgląd jako: '+(role==='admin'?'Administrator (pełny dostęp)':role==='biuro'?'Biuro':'Serwisant'), 1);
+    }
+  };
+})();
+
+// =====================================================================
 // DEMO: SPOTLIGHT Z "DZIURĄ" NA KLIKALNY ELEMENT (przyciemnia resztę,
 // ale prawdziwy przycisk pod spodem dalej działa — w odróżnieniu od
 // przewodnika informacyjnego, tu trzeba faktycznie kliknąć)
@@ -10222,6 +10281,8 @@ function zglPlanZapisz(){
   window.ppWelcomeClose = ppWelcomeClose;
 
   var TOUR = [
+    { screen:'nowy', sel:'#ppRoleBar',
+      title:'🔍 Sprawdź profile', text:'Tym przełącznikiem zmienisz widok na Administratora, Biuro albo Serwisanta — każdy widzi inny zestaw zakładek, dokładnie tak jak naprawdę w zespole. Spróbuj kliknąć inną osobę w dowolnym momencie.' },
     { screen:'nowy', sel:'#s-nowy .page-hd',
       title:'📋 Nowy protokół', text:'Tu serwisant na miejscu u klienta wypełnia protokół przeglądu: wybiera typ instalacji, odznacza checklistę, robi zdjęcia i podpisuje się na ekranie telefonu.' },
     { screen:'nowy', sel:'[onclick="openAiNotatki()"]',
