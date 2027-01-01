@@ -458,6 +458,29 @@
     padding: 10px 14px; font-size: 11.5px; color: var(--muted);
   }
 
+  /* DEMO: EKRAN POWITALNY */
+  .pp-welcome-overlay{
+    display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:5000;
+    align-items:flex-end;justify-content:center;
+  }
+  .pp-welcome-overlay.open{display:flex}
+  .pp-welcome-box{
+    background:var(--surface);border:1px solid var(--border);border-radius:16px 16px 0 0;
+    width:100%;max-width:440px;padding:22px 20px 24px;
+  }
+  .pp-welcome-icon{font-size:38px;text-align:center;margin-bottom:8px}
+  .pp-welcome-badge{
+    display:block;width:fit-content;margin:0 auto 14px;background:var(--red);color:#fff;
+    font-size:11px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;
+    padding:4px 12px;border-radius:20px;
+  }
+  .pp-welcome-txt{font-size:14px;line-height:1.6;color:var(--text);margin-bottom:18px;text-align:center}
+  .pp-welcome-txt b{color:var(--red)}
+  .pp-welcome-btn{
+    display:block;width:100%;background:var(--red);border:none;color:#fff;border-radius:10px;
+    font-weight:800;font-size:14px;padding:13px;cursor:pointer;font-family:'Barlow',sans-serif;
+  }
+
   /* SUCCESS SCREEN */
   .success-icon {
     width: 80px; height: 80px;
@@ -547,6 +570,21 @@
 </style>
 </head>
 <body>
+
+<!-- DEMO: EKRAN POWITALNY -->
+<div class="pp-welcome-overlay" id="ppWelcomeOverlay">
+  <div class="pp-welcome-box">
+    <div class="pp-welcome-icon">📝</div>
+    <div class="pp-welcome-badge">Wersja pokazowa</div>
+    <div class="pp-welcome-txt">
+      To jest <b>przykładowy formularz zgłoszenia awarii</b> — klient zwykle trafia tu po
+      zeskanowaniu kodu QR naklejonego na sprzęcie (gaśnicy, hydrancie, centrali...).<br><br>
+      Wypełnij go tak, jakbyś był klientem — na końcu zobaczysz nawet <b>podgląd maila</b>,
+      jaki dostaje serwis po wysłaniu zgłoszenia.
+    </div>
+    <button class="pp-welcome-btn" onclick="document.getElementById('ppWelcomeOverlay').classList.remove('open')">Rozumiem, zaczynam 👍</button>
+  </div>
+</div>
 
 <div class="header">
   <div class="header-icon">🔥</div>
@@ -1195,6 +1233,14 @@ function showError(containerId, msgId, msg) {
   document.getElementById(msgId).textContent = msg;
   document.getElementById(containerId).style.display = 'flex';
 }
+
+// DEMO: ekran powitalny — tylko wersja pokazowa
+window.addEventListener('load', function(){
+  setTimeout(function(){
+    var o = document.getElementById('ppWelcomeOverlay');
+    if (o) o.classList.add('open');
+  }, 400);
+});
 </script>
 <div style="text-align:center;padding:24px 16px 8px;color:#333;font-size:11px;letter-spacing:0.5px">
   Aplikacja stworzona przez <strong>Marek Labocha</strong>
