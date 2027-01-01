@@ -9634,10 +9634,6 @@ function sigPdf(doc, data, cx, yBottom, maxW, maxH, left) {
     }
   };
 })();
-</script>
-
-</body>
-</html>
 // ===== build 184: panel zgłoszeń awarii (Biuro → 🚨 Zgłoszenia) =====
 function _zglJp(params,ms){
   return new Promise(function(resolve){
@@ -9900,3 +9896,7 @@ function zglPlanZapisz(){
   var _sb=window.showScreen;
   window.showScreen=function(name){ var r=_sb.apply(this,arguments); if(name==='biuro'){ _zglCacheLoad(); zglBadge(); _zglJp({getZgloszenia:'1'},12000).then(function(x){ if(x&&x.ok&&Array.isArray(x.zgloszenia)){ _zglDane=x.zgloszenia; try{localStorage.setItem(_zglSK,JSON.stringify(_zglDane));}catch(e){} zglBadge(); } }); } return r; };
 })();
+</script>
+
+</body>
+</html>
