@@ -5,8 +5,8 @@ Apka pokazowa dla zainteresowanych klientów. Dane firmy w plikach to placeholde
 generowaniu wersji dla konkretnego klienta ProtoForge podstawia tam jego dane.
 
 ## Co jest w paczce
-- `index.html`, `katalogi.html`, `przypisz.html`, `qr.html`, `manifest.json`, `sw.js`,
-  `icon-192.png`, `icon-512.png` — pliki apki (GitHub Pages)
+- `index.html`, `katalogi.html`, `przypisz.html`, `qr.html`, `zgloszenia.html`,
+  `manifest.json`, `sw.js`, `icon-192.png`, `icon-512.png` — pliki apki (GitHub Pages)
 - `gas/Code.js` — pełny backend Apps Script (build 189: protokoły, katalogi obiektów,
   przypisywanie, generator/drukarka kodów QR, zgłoszenia awarii — teraz jako osobny ekran
   w Biurze z zakładkami Nowe/W realizacji/Zamknięte/Szukaj, autoryzacja urządzeń (PIN-y
@@ -29,11 +29,13 @@ QR, katalogi/przypisywanie, zgłoszenia i eksport do Excela:
 Bez tego kroku apka nadal działa jak dotychczas (stare funkcje), tylko nowe przyciski
 (QR, katalogi, zgłoszenia, Excel na mail) nie będą odpowiadać.
 
-## Osobne repo zgłoszeń
-Formularz zgłoszeń klienta jest też w osobnym repo `ProtoForge-WiXu/Demo-zgloszenia`
-(ten sam adres GAS). Utworzone jako **prywatne** — GitHub Pages dla darmowego planu
-wymaga repo publicznego, więc żeby strona demo zgłoszeń faktycznie się wyświetlała,
-przełącz je na publiczne: Settings → General → Danger Zone → Change visibility.
+## Zgłoszenia
+Formularz zgłoszeń klienta to `zgloszenia.html` w tym repo (tak jak w produkcyjnej apce) —
+kody QR z `qr.html` prowadzą właśnie tam. Ten sam formularz jest dodatkowo w osobnym repo
+`ProtoForge-WiXu/Demo-zgloszenia` (ten sam adres GAS) do pokazania samego formularza osobno.
+To repo jest **prywatne** — GitHub Pages dla darmowego planu wymaga repo publicznego, więc
+żeby ta osobna strona faktycznie się wyświetlała, przełącz je na publiczne: Settings →
+General → Danger Zone → Change visibility.
 
 ## Autoryzacja urządzeń (AUTH)
 Domyślnie wyłączona (tryb "wylaczony") — jak dotąd, bez logowania. Włączenie i PIN-y
