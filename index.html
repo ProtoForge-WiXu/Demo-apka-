@@ -342,6 +342,60 @@ html,body{height:100%;overflow:hidden;font-family:'Barlow',sans-serif;background
 }
 .close-btn{background:var(--surface2);border:none;color:var(--text);border-radius:8px;padding:6px 12px;font-size:18px;cursor:pointer;}
 
+/* === DEMO: EKRAN POWITALNY + PRZEWODNIK + SYMULACJA NOWEGO KONTA === */
+#ppWelcomeModal .modal{max-width:440px;margin:0 auto;border-radius:18px}
+.pp-welcome-icon{font-size:40px;text-align:center;margin-bottom:8px}
+.pp-welcome-badge{
+  display:block;width:fit-content;margin:0 auto 14px;background:var(--red);color:#fff;
+  font-size:11px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;padding:4px 12px;border-radius:20px;
+}
+.pp-welcome-txt{font-size:14px;line-height:1.65;color:var(--text);margin-bottom:18px;text-align:center}
+.pp-welcome-txt b{color:var(--red2)}
+.pp-welcome-btns{display:flex;flex-direction:column;gap:10px}
+
+.pp-tour-mask{position:fixed;inset:0;z-index:5000;background:transparent;pointer-events:auto}
+.pp-tour-ring{
+  position:fixed;z-index:5001;border-radius:14px;pointer-events:none;
+  box-shadow:0 0 0 4px var(--red),0 0 0 6000px rgba(0,0,0,.72);
+  transition:top .25s ease,left .25s ease,width .25s ease,height .25s ease,opacity .2s ease;
+}
+.pp-tour-tip{
+  position:fixed;z-index:5002;background:var(--surface);border:1px solid var(--border);
+  border-radius:14px;padding:16px;width:min(320px,86vw);box-shadow:0 10px 30px rgba(0,0,0,.45);
+  transition:top .25s ease,left .25s ease;
+}
+.pp-tour-tip .pp-tt-step{font-size:11px;color:var(--muted);font-weight:800;letter-spacing:.5px;text-transform:uppercase;margin-bottom:6px}
+.pp-tour-tip .pp-tt-title{font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:800;margin-bottom:6px;line-height:1.15}
+.pp-tour-tip .pp-tt-txt{font-size:13.5px;line-height:1.55;color:var(--text);margin-bottom:14px}
+.pp-tour-tip .pp-tt-link{display:block;margin:-4px 0 14px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--red2);text-decoration:none;font-size:12.5px;font-weight:700;padding:9px 10px;text-align:center}
+.pp-tour-tip .pp-tt-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.pp-tour-tip .pp-tt-dots{display:flex;gap:5px}
+.pp-tour-tip .pp-tt-dots span{width:6px;height:6px;border-radius:50%;background:var(--border);display:block}
+.pp-tour-tip .pp-tt-dots span.on{background:var(--red)}
+.pp-tour-tip .pp-tt-skip{background:none;border:none;color:var(--muted);font-size:12px;font-weight:700;cursor:pointer;padding:6px 4px}
+.pp-tour-tip .pp-tt-next{background:var(--red);border:none;color:#fff;border-radius:8px;font-weight:800;font-size:13px;padding:9px 16px;cursor:pointer}
+
+.pp-tour-fab{
+  position:fixed;right:14px;bottom:78px;z-index:150;
+  background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:50px;
+  padding:10px 16px;font-size:12px;font-weight:800;letter-spacing:.2px;
+  box-shadow:0 6px 16px rgba(0,0,0,.35);cursor:pointer;display:flex;align-items:center;gap:6px;
+}
+
+#ppDemoAuth .modal{max-width:400px;margin:0 auto;border-radius:18px}
+.pp-da-icon{font-size:38px;text-align:center;margin-bottom:4px}
+.pp-da-title{font-family:'Barlow Condensed',sans-serif;font-size:22px;font-weight:800;text-align:center;margin-bottom:10px}
+.pp-da-txt{font-size:13.5px;line-height:1.6;color:var(--text);margin-bottom:14px;text-align:center}
+.pp-da-input{
+  width:100%;box-sizing:border-box;background:var(--dark);border:1px solid var(--border);border-radius:12px;
+  color:var(--text);font-family:monospace;font-size:26px;font-weight:700;letter-spacing:4px;text-align:center;
+  padding:12px 8px;outline:none;margin-bottom:10px;
+}
+.pp-da-err{color:#e74c3c;font-size:12.5px;text-align:center;min-height:16px;margin-bottom:8px}
+.pp-da-btn{display:block;width:100%;border:none;border-radius:10px;font-weight:800;font-size:14px;padding:13px;cursor:pointer;font-family:'Barlow',sans-serif;margin-bottom:8px}
+.pp-da-btn.red{background:var(--red);color:#fff}
+.pp-da-btn.ghost{background:var(--surface2);color:var(--text);border:1px solid var(--border)}
+
 /* SERVER SCREEN */
 .info-box{background:var(--dark);border:1px solid var(--border);border-radius:8px;padding:12px 14px;margin-top:12px;}
 .info-box code{font-size:11px;color:var(--muted);line-height:1.8;white-space:pre-wrap;display:block;}
@@ -1106,6 +1160,54 @@ Content-Type: application/json
       <span class="icon">ℹ️</span>Info
     </button>
   </nav>
+
+  <!-- DEMO: EKRAN POWITALNY -->
+  <div class="modal-overlay" id="ppWelcomeModal">
+    <div class="modal">
+      <div class="pp-welcome-icon">🧯</div>
+      <div class="pp-welcome-badge">Wersja pokazowa</div>
+      <div class="pp-welcome-txt">
+        Cześć! To jest <b>demonstracyjna wersja</b> aplikacji dla firm zajmujących się przeglądami
+        i serwisem instalacji przeciwpożarowych — tak wygląda narzędzie, które może działać
+        pod Twoją marką.<br><br>
+        Wszystkie dane, obiekty i protokoły, które tu widzisz, są <b>przykładowe</b> —
+        możesz śmiało klikać gdziekolwiek, niczego nie popsujesz.<br><br>
+        Chcesz, żebyśmy szybko oprowadzili Cię po najważniejszych funkcjach?
+      </div>
+      <div class="pp-welcome-btns">
+        <button class="btn btn-red" style="margin:0" onclick="ppWelcomeClose();ppTourStart()">🎬 Tak, oprowadźcie mnie</button>
+        <button class="btn btn-ghost" style="margin:0" onclick="ppWelcomeClose()">Nie, chcę sam pozwiedzać</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- DEMO: EKRAN LOGOWANIA KODEM (po zatwierdzeniu w Adminie) -->
+  <div class="modal-overlay" id="ppDemoAuth">
+    <div class="modal">
+      <div id="ppDaStep2">
+        <div class="pp-da-icon">🔐</div>
+        <div class="pp-da-title">Wpisz skopiowany kod</div>
+        <div class="pp-da-txt">Tak wygląda ekran, który widzi nowy pracownik przy pierwszym uruchomieniu aplikacji na swoim telefonie.</div>
+        <input type="text" id="ppDaInput" class="pp-da-input" maxlength="9" placeholder="XXXX-XXXX" autocapitalize="characters" autocomplete="off" spellcheck="false">
+        <div class="pp-da-err" id="ppDaErr"></div>
+        <button class="pp-da-btn ghost" onclick="ppDaPaste()">📋 Wklej ze schowka</button>
+        <button class="pp-da-btn red" onclick="ppDaSubmit()">Zatwierdź</button>
+      </div>
+      <div id="ppDaStep3" style="display:none">
+        <div class="pp-da-icon">✅</div>
+        <div class="pp-da-title">Gotowe!</div>
+        <div class="pp-da-txt">
+          W realnej aplikacji to administrator decyduje, jaką rolę dostaje dana osoba
+          (serwisant / biuro / administrator) — i dokładnie takie uprawnienia ona widzi.<br><br>
+          W tym demie masz od razu <b>pełny dostęp administratora</b>, żebyś mógł przetestować wszystkie funkcje.
+        </div>
+        <button class="pp-da-btn red" onclick="ppDaFinish()">Super, zaczynam 🚀</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- DEMO: PRZYCISK PRZEWODNIKA -->
+  <button class="pp-tour-fab" id="ppTourFab" onclick="ppTourStart()">🎓 Przewodnik</button>
 
 </div><!-- /app -->
 
@@ -9895,6 +9997,263 @@ function zglPlanZapisz(){
 (function(){
   var _sb=window.showScreen;
   window.showScreen=function(name){ var r=_sb.apply(this,arguments); if(name==='biuro'){ _zglCacheLoad(); zglBadge(); _zglJp({getZgloszenia:'1'},12000).then(function(x){ if(x&&x.ok&&Array.isArray(x.zgloszenia)){ _zglDane=x.zgloszenia; try{localStorage.setItem(_zglSK,JSON.stringify(_zglDane));}catch(e){} zglBadge(); } }); } return r; };
+})();
+
+// =====================================================================
+// DEMO: "NOWE URZĄDZENIE" W ZAKŁADCE ADMIN (symulacja, bez serwera)
+// =====================================================================
+(function(){
+  var LS_SEEN = 'pp_demo_authflow_seen_v1';
+  var code = '';
+
+  function esc2(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function genCode(){
+    var chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789', s='';
+    for (var i=0;i<8;i++) s += chars[Math.floor(Math.random()*chars.length)];
+    return s.slice(0,4)+'-'+s.slice(4);
+  }
+  function deviceLabelLocal(){
+    var u=navigator.userAgent||'';
+    var os=/Android/.test(u)?'Android':/iPhone|iPad|iPod/.test(u)?'iOS':/Windows/.test(u)?'Windows':/Mac/.test(u)?'Mac':/Linux/.test(u)?'Linux':'Inne';
+    return os+' · '+new Date().toISOString().slice(0,10);
+  }
+  function isRealAdmin(){
+    return !!(window._auth && window._auth.ok && window._auth.rola==='admin');
+  }
+  function seen(){ try{ return localStorage.getItem(LS_SEEN)==='1'; }catch(e){ return false; } }
+
+  function badge(t,c){ return '<span style="font-size:10px;font-weight:800;border-radius:6px;padding:2px 7px;background:'+c+'22;color:'+c+'">'+t+'</span>'; }
+  function card(inner,extraStyle){ return '<div style="background:var(--dark);border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:8px'+(extraStyle||'')+'">'+inner+'</div>'; }
+
+  function render(){
+    var box = document.getElementById('authAdminBox'); if (!box) return;
+    if (isRealAdmin()) return; // prawdziwy profil administratora — nie podmieniamy
+
+    var h = '<div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;font-weight:700;margin-bottom:6px">Profile (3)</div>'+
+      card('<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap"><b style="font-size:15px">Anna Kowalska</b>'+badge('biuro','#6495ed')+badge('aktywny','#2ecc71')+'</div><div style="font-size:12px;color:var(--muted);margin-top:5px">Urządzenia: 1</div>')+
+      card('<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap"><b style="font-size:15px">Tomasz Nowak</b>'+badge('serwisant','#6495ed')+badge('aktywny','#2ecc71')+'</div><div style="font-size:12px;color:var(--muted);margin-top:5px">Urządzenia: 2</div>');
+
+    if (seen()) {
+      h += card('<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap"><b style="font-size:15px">Administrator</b>'+badge('administrator','#6495ed')+badge('aktywny','#2ecc71')+badge('to Ty','#f39c12')+'</div><div style="font-size:12px;color:var(--muted);margin-top:5px">Urządzenia: 1 · '+esc2(deviceLabelLocal())+'</div>');
+      box.innerHTML = h;
+      return;
+    }
+
+    h += '<div style="background:var(--dark);border:2px solid var(--red);border-radius:10px;padding:10px 12px;margin-bottom:8px" id="ppPendingCard">'+
+      '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap"><b style="font-size:15px">To urządzenie</b>'+badge('🆕 NOWE','#f39c12')+'</div>'+
+      '<div style="font-size:12px;color:var(--muted);margin:5px 0 8px">'+esc2(deviceLabelLocal())+' · prosi o dostęp, oczekuje na zatwierdzenie</div>'+
+      '<div id="ppPendingBody"><button type="button" style="font-size:12px;font-weight:700;border-radius:8px;padding:8px 12px;cursor:pointer;border:none;background:var(--red);color:#fff;width:100%" onclick="ppAdminApprove()">🔑 Zatwierdź i wygeneruj kod</button></div>'+
+    '</div>';
+    box.innerHTML = h;
+  }
+
+  window.ppAdminApprove = function(){
+    code = genCode();
+    var body = document.getElementById('ppPendingBody'); if (!body) return;
+    body.innerHTML =
+      '<div style="font-family:monospace;font-size:26px;font-weight:800;letter-spacing:4px;text-align:center;background:var(--surface2);border:1px dashed var(--border);border-radius:10px;padding:10px 6px;margin-bottom:8px">'+code+'</div>'+
+      '<div style="font-size:11px;color:var(--muted);margin-bottom:8px;line-height:1.5">Kod jednorazowy — <b>nie zostanie pokazany ponownie</b>. Przekaż go nowej osobie teraz.</div>'+
+      '<button type="button" style="font-size:12px;font-weight:700;border-radius:8px;padding:9px 12px;cursor:pointer;border:none;background:var(--red);color:#fff;width:100%" onclick="ppDaOpenEntry()">📋 Kopiuj kod i przejdź do logowania</button>';
+  };
+
+  window.ppDaOpenEntry = function(){
+    try{ if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(code); }catch(e){}
+    document.getElementById('ppDaStep2').style.display = '';
+    document.getElementById('ppDaStep3').style.display = 'none';
+    var inp = document.getElementById('ppDaInput'); if (inp) inp.value = '';
+    var err = document.getElementById('ppDaErr'); if (err) err.textContent = '';
+    var m = document.getElementById('ppDemoAuth'); if (m) m.classList.add('open');
+    setTimeout(function(){ try{ inp.focus(); }catch(e){} }, 80);
+  };
+
+  window.ppDaPaste = function(){
+    var inp = document.getElementById('ppDaInput');
+    if (navigator.clipboard && navigator.clipboard.readText) {
+      navigator.clipboard.readText().then(function(t){
+        if (inp) inp.value = String(t||'').toUpperCase().trim();
+        document.getElementById('ppDaErr').textContent = '';
+      }).catch(function(){
+        document.getElementById('ppDaErr').textContent = 'Nie można odczytać schowka — wklej kod ręcznie (przytrzymaj pole).';
+      });
+    } else {
+      document.getElementById('ppDaErr').textContent = 'Ta przeglądarka nie pozwala odczytać schowka — wklej kod ręcznie.';
+    }
+  };
+
+  window.ppDaSubmit = function(){
+    var inp = document.getElementById('ppDaInput');
+    var val = (inp ? inp.value : '').toUpperCase().trim();
+    if (val !== code) {
+      document.getElementById('ppDaErr').textContent = 'Kod się nie zgadza — sprawdź czy wkleiłeś właściwy.';
+      return;
+    }
+    document.getElementById('ppDaStep2').style.display = 'none';
+    document.getElementById('ppDaStep3').style.display = '';
+    var chip = document.getElementById('authChip');
+    if (chip) { chip.style.display = 'block'; chip.textContent = '👤 Administrator (demo)'; }
+  };
+
+  window.ppDaFinish = function(){
+    try{ localStorage.setItem(LS_SEEN,'1'); }catch(e){}
+    var m = document.getElementById('ppDemoAuth'); if (m) m.classList.remove('open');
+    render();
+    if (typeof window._ppAfterAuthFlow === 'function') { var f = window._ppAfterAuthFlow; window._ppAfterAuthFlow = null; f(); }
+  };
+
+  window._ppAdminBoxShouldGreet = function(){ return !isRealAdmin() && !seen(); };
+  window._ppAdminBoxRender = render;
+
+  var _ss2 = window.showScreen;
+  window.showScreen = function(n){
+    var r = _ss2.apply(this, arguments);
+    if (n === 'admin') setTimeout(render, 0);
+    return r;
+  };
+})();
+
+// =====================================================================
+// DEMO: EKRAN POWITALNY + PRZEWODNIK PO FUNKCJACH (tylko wersja pokazowa)
+// =====================================================================
+(function(){
+  var LS_WELCOME = 'pp_demo_welcome_seen_v1';
+
+  function ppWelcomeClose(){
+    try{ localStorage.setItem(LS_WELCOME,'1'); }catch(e){}
+    var m=document.getElementById('ppWelcomeModal'); if(m) m.classList.remove('open');
+  }
+  window.ppWelcomeClose = ppWelcomeClose;
+
+  var TOUR = [
+    { screen:'nowy', sel:'#s-nowy .page-hd',
+      title:'📋 Nowy protokół', text:'Tu serwisant na miejscu u klienta wypełnia protokół przeglądu: wybiera typ instalacji, odznacza checklistę, robi zdjęcia i podpisuje się na ekranie telefonu.' },
+    { screen:'historia', sel:'#s-historia .page-hd',
+      title:'🗂️ Historia i edycja', text:'Każdy wysłany protokół trafia tutaj. Stąd generujesz gotowy PDF, wysyłasz protokół na maila jako plik Excel, a upoważniona osoba może go też poprawić.' },
+    { screen:'panel', sel:'#panelBiuroBtn',
+      title:'📊 Panel obiektów', text:'Panel pokazuje wszystkie obsługiwane obiekty na jednym ekranie — statusy przeglądów, zbliżające się terminy, filtrowanie po typie instalacji i wyniku. Przyciskiem BIURO przechodzi się dalej.' },
+    { screen:'biuro', sel:'#biuroZglBtn',
+      title:'🚨 Zgłoszenia awarii', text:'Zgłoszenia wysłane przez klientów trafiają właśnie tutaj — z podziałem na Nowe / W realizacji / Zamknięte, historią każdej sprawy i możliwością przypisania do harmonogramu.' },
+    { screen:'biuro', sel:'#biuroPlanerBtn',
+      title:'📅 Harmonogram', text:'Stąd otwiera się planer wizyt serwisowych — widok dnia z przypisanymi obiektami i osobami z zespołu.' },
+    { screen:'planer', sel:'#planerDateLabel',
+      title:'📅 Twój harmonogram', text:'Łatwo przechodzisz między dniami (strzałki) i przypisujesz konkretne obiekty do konkretnych serwisantów.' },
+    { screen:'admin', sel:'#authAdminBox',
+      title:'🔐 Dostęp urządzeń i profile', text:'Administrator z tego miejsca zarządza wszystkimi profilami, zatwierdza nowe urządzenia i wydaje kody dostępu — dokładnie tak, jak przed chwilą zobaczyłeś.' },
+    { screen:'admin', sel:'a[href="katalogi.html"]',
+      title:'📁 Katalog obiektów', text:'Osobne narzędzie do masowego wgrywania i porządkowania obiektów klienta — nazwy, adresy, kody.' },
+    { screen:'admin', sel:'a[href="przypisz.html"]',
+      title:'🧩 Przypisywanie protokołów', text:'Pozwala dopasować starsze albo zaimportowane protokoły do właściwych obiektów w bazie.' },
+    { screen:'admin', sel:'a[href="qr.html"]',
+      title:'🏷️ Generator kodów QR', text:'Stąd drukujesz kody QR dla każdego obiektu. Klient skanuje kod na miejscu i od razu trafia do formularza zgłoszenia awarii — bez dzwonienia i szukania kontaktu.',
+      link:{ href:'zgloszenia.html', label:'🔗 Zobacz formularz zgłoszeń klienta' } },
+    { screen:'info', sel:'#cardMojPodpis',
+      title:'✍️ Twój podpis', text:'Serwisant zapisuje swój podpis raz, na swoim telefonie, i potem używa go jednym kliknięciem w każdym kolejnym protokole — bez podpisywania za każdym razem od nowa.' },
+    { title:'🎉 To wszystko z naszej strony!', text:'Teraz zapraszamy — sprawdź to sam, poklikaj, wypełnij przykładowy protokół, zajrzyj do Historii i Panelu. Do przewodnika zawsze wrócisz przyciskiem 🎓 w rogu ekranu.' }
+  ];
+
+  var idx = 0, dom = {};
+
+  function ensureDom(){
+    if (dom.mask) return;
+    dom.mask = document.createElement('div'); dom.mask.className='pp-tour-mask';
+    dom.ring = document.createElement('div'); dom.ring.className='pp-tour-ring';
+    dom.tip  = document.createElement('div'); dom.tip.className='pp-tour-tip';
+    document.body.appendChild(dom.mask);
+    document.body.appendChild(dom.ring);
+    document.body.appendChild(dom.tip);
+  }
+
+  function render(el, step){
+    var n = TOUR.length;
+    var dots = '';
+    for (var i=0;i<n;i++) dots += '<span class="'+(i===idx?'on':'')+'"></span>';
+    var linkHtml = step.link ? '<a class="pp-tt-link" target="_blank" href="'+step.link.href+'">'+step.link.label+'</a>' : '';
+    dom.tip.innerHTML =
+      '<div class="pp-tt-step">Krok '+(idx+1)+' z '+n+'</div>'+
+      '<div class="pp-tt-title">'+step.title+'</div>'+
+      '<div class="pp-tt-txt">'+step.text+'</div>'+
+      linkHtml+
+      '<div class="pp-tt-row">'+
+        '<button class="pp-tt-skip" onclick="ppTourEnd()">Pomiń</button>'+
+        '<div class="pp-tt-dots">'+dots+'</div>'+
+        '<button class="pp-tt-next" onclick="ppTourNext()">'+(idx===n-1?'Zakończ':'Dalej →')+'</button>'+
+      '</div>';
+
+    if (!el) {
+      dom.ring.style.opacity = '0';
+      var tw = Math.min(320, window.innerWidth*0.86), th = dom.tip.offsetHeight || 180;
+      dom.tip.style.left = Math.max(12,(window.innerWidth - tw)/2) + 'px';
+      dom.tip.style.top  = Math.max(12,(window.innerHeight - th)/2) + 'px';
+      return;
+    }
+    dom.ring.style.opacity = '1';
+    var r = el.getBoundingClientRect(), pad = 8;
+    dom.ring.style.top = (r.top - pad) + 'px';
+    dom.ring.style.left = (r.left - pad) + 'px';
+    dom.ring.style.width = (r.width + pad*2) + 'px';
+    dom.ring.style.height = (r.height + pad*2) + 'px';
+
+    var tw2 = Math.min(320, window.innerWidth*0.86);
+    var left = Math.min(Math.max(12, r.left), window.innerWidth - tw2 - 12);
+    var spaceBelow = window.innerHeight - r.bottom, spaceAbove = r.top;
+    var th2 = dom.tip.offsetHeight || 180;
+    var top;
+    if (spaceBelow > th2 + 20) top = r.bottom + 14;
+    else if (spaceAbove > th2 + 20) top = r.top - th2 - 14;
+    else top = Math.max(12, Math.min(window.innerHeight - th2 - 90, r.bottom + 14));
+    dom.tip.style.left = left + 'px';
+    dom.tip.style.top = top + 'px';
+  }
+
+  function showStep(i){
+    if (i < 0) i = 0;
+    if (i >= TOUR.length) { ppTourEnd(); return; }
+    idx = i;
+    var step = TOUR[idx];
+    ensureDom();
+    dom.mask.style.display = 'block';
+    dom.ring.style.display = 'block';
+    dom.tip.style.display = 'block';
+    var fab = document.getElementById('ppTourFab'); if (fab) fab.style.display='none';
+
+    if (step.screen && typeof showScreen === 'function') {
+      var activeEl = document.getElementById('s-'+step.screen);
+      if (!activeEl || !activeEl.classList.contains('active')) showScreen(step.screen);
+    }
+    requestAnimationFrame(function(){
+      var el = step.sel ? document.querySelector(step.sel) : null;
+      if (step.sel && !el) { showStep(idx+1); return; }
+      if (el && el.scrollIntoView) { try{ el.scrollIntoView({block:'center'}); }catch(e){} }
+      requestAnimationFrame(function(){ render(el, step); });
+    });
+  }
+
+  window.ppTourStart = function(){ showStep(0); };
+  window.ppTourNext = function(){ showStep(idx+1); };
+  window.ppTourEnd = function(){
+    if (dom.mask) dom.mask.style.display='none';
+    if (dom.ring) dom.ring.style.display='none';
+    if (dom.tip) dom.tip.style.display='none';
+    var fab = document.getElementById('ppTourFab'); if (fab) fab.style.display='flex';
+  };
+
+  function maybeShowWelcome(){
+    var seen; try{ seen = localStorage.getItem(LS_WELCOME); }catch(e){ seen = '1'; }
+    if (!seen) {
+      var m = document.getElementById('ppWelcomeModal');
+      if (m) m.classList.add('open');
+    }
+  }
+
+  window.addEventListener('load', function(){
+    setTimeout(function(){
+      if (typeof window._ppAdminBoxShouldGreet === 'function' && window._ppAdminBoxShouldGreet()) {
+        window._ppAfterAuthFlow = maybeShowWelcome;
+        if (typeof showScreen === 'function') showScreen('admin');
+      } else {
+        maybeShowWelcome();
+      }
+    }, 500);
+  });
 })();
 </script>
 
