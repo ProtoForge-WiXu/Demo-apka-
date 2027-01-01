@@ -396,6 +396,18 @@ html,body{height:100%;overflow:hidden;font-family:'Barlow',sans-serif;background
 .pp-da-btn.red{background:var(--red);color:#fff}
 .pp-da-btn.ghost{background:var(--surface2);color:var(--text);border:1px solid var(--border)}
 
+.pp-spot-part{position:fixed;background:rgba(0,0,0,.72);z-index:5000;pointer-events:auto;transition:all .2s ease}
+.pp-spot-ring{position:fixed;z-index:5001;border-radius:14px;pointer-events:none;box-shadow:0 0 0 4px var(--red);transition:all .2s ease}
+.pp-spot-tip{
+  position:fixed;z-index:5002;background:var(--surface);border:1px solid var(--border);
+  border-radius:14px;padding:16px;width:min(300px,86vw);box-shadow:0 10px 30px rgba(0,0,0,.45);
+  transition:top .2s ease,left .2s ease;
+}
+.pp-spot-tip .pp-st-title{font-family:'Barlow Condensed',sans-serif;font-size:19px;font-weight:800;margin-bottom:6px;line-height:1.2}
+.pp-spot-tip .pp-st-txt{font-size:13px;line-height:1.5;color:var(--text);margin-bottom:10px}
+.pp-spot-tip .pp-st-skip{background:none;border:none;color:var(--muted);font-size:12px;font-weight:700;cursor:pointer;padding:4px 0;float:right}
+.pp-spot-tip .pp-st-hint{font-size:11px;color:var(--red2);font-weight:800;text-transform:uppercase;letter-spacing:.4px}
+
 /* SERVER SCREEN */
 .info-box{background:var(--dark);border:1px solid var(--border);border-radius:8px;padding:12px 14px;margin-top:12px;}
 .info-box code{font-size:11px;color:var(--muted);line-height:1.8;white-space:pre-wrap;display:block;}
@@ -10000,6 +10012,68 @@ function zglPlanZapisz(){
 })();
 
 // =====================================================================
+// DEMO: SPOTLIGHT Z "DZIURĄ" NA KLIKALNY ELEMENT (przyciemnia resztę,
+// ale prawdziwy przycisk pod spodem dalej działa — w odróżnieniu od
+// przewodnika informacyjnego, tu trzeba faktycznie kliknąć)
+// =====================================================================
+(function(){
+  var parts = {}, ring, tip;
+  function ensure(){
+    if (parts.top) return;
+    ['top','bottom','left','right'].forEach(function(k){
+      parts[k] = document.createElement('div'); parts[k].className = 'pp-spot-part';
+      document.body.appendChild(parts[k]);
+    });
+    ring = document.createElement('div'); ring.className = 'pp-spot-ring'; document.body.appendChild(ring);
+    tip = document.createElement('div'); tip.className = 'pp-spot-tip'; document.body.appendChild(tip);
+  }
+  function position(el){
+    var vw = window.innerWidth, vh = window.innerHeight, pad = 8;
+    var r = el.getBoundingClientRect();
+    var top = Math.max(0, r.top - pad), left = Math.max(0, r.left - pad);
+    var right = Math.min(vw, r.right + pad), bottom = Math.min(vh, r.bottom + pad);
+    parts.top.style.cssText    = 'display:block;top:0;left:0;right:0;height:'+top+'px';
+    parts.bottom.style.cssText = 'display:block;top:'+bottom+'px;left:0;right:0;bottom:0';
+    parts.left.style.cssText   = 'display:block;top:'+top+'px;left:0;width:'+left+'px;height:'+(bottom-top)+'px';
+    parts.right.style.cssText  = 'display:block;top:'+top+'px;left:'+right+'px;right:0;height:'+(bottom-top)+'px';
+    ring.style.display='block'; ring.style.top = top+'px'; ring.style.left = left+'px';
+    ring.style.width = (right-left)+'px'; ring.style.height = (bottom-top)+'px';
+
+    var tw = Math.min(300, vw*0.86);
+    var tleft = Math.min(Math.max(12, r.left), vw - tw - 12);
+    tip.style.display='block';
+    var th = tip.offsetHeight || 140;
+    var spaceBelow = vh - bottom, spaceAbove = top, ttop;
+    if (spaceBelow > th + 16) ttop = bottom + 12;
+    else if (spaceAbove > th + 16) ttop = top - th - 12;
+    else ttop = Math.max(12, vh - th - 90);
+    tip.style.left = tleft+'px'; tip.style.top = ttop+'px';
+  }
+  window._ppSpotOnSkip = null;
+  window.ppActionSpot = function(sel, title, text, onSkip){
+    var el = typeof sel === 'string' ? document.querySelector(sel) : sel;
+    if (!el) return;
+    ensure();
+    window._ppSpotOnSkip = onSkip || function(){ window.ppActionSpotHide(); };
+    tip.innerHTML = '<button class="pp-st-skip" onclick="window._ppSpotOnSkip()">Pomiń ✕</button>'+
+      '<div class="pp-st-title">'+title+'</div>'+
+      '<div class="pp-st-txt">'+text+'</div>'+
+      '<div class="pp-st-hint">👉 kliknij podświetlony przycisk</div>';
+    try{ el.scrollIntoView({block:'center'}); }catch(e){}
+    requestAnimationFrame(function(){ position(el); });
+  };
+  window.ppActionSpotReposition = function(sel){
+    var el = typeof sel === 'string' ? document.querySelector(sel) : sel;
+    if (el && parts.top) requestAnimationFrame(function(){ position(el); });
+  };
+  window.ppActionSpotHide = function(){
+    if (!parts.top) return;
+    Object.keys(parts).forEach(function(k){ parts[k].style.display='none'; });
+    ring.style.display='none'; tip.style.display='none';
+  };
+})();
+
+// =====================================================================
 // DEMO: "NOWE URZĄDZENIE" W ZAKŁADCE ADMIN (symulacja, bez serwera)
 // =====================================================================
 (function(){
@@ -10054,9 +10128,13 @@ function zglPlanZapisz(){
       '<div style="font-family:monospace;font-size:26px;font-weight:800;letter-spacing:4px;text-align:center;background:var(--surface2);border:1px dashed var(--border);border-radius:10px;padding:10px 6px;margin-bottom:8px">'+code+'</div>'+
       '<div style="font-size:11px;color:var(--muted);margin-bottom:8px;line-height:1.5">Kod jednorazowy — <b>nie zostanie pokazany ponownie</b>. Przekaż go nowej osobie teraz.</div>'+
       '<button type="button" style="font-size:12px;font-weight:700;border-radius:8px;padding:9px 12px;cursor:pointer;border:none;background:var(--red);color:#fff;width:100%" onclick="ppDaOpenEntry()">📋 Kopiuj kod i przejdź do logowania</button>';
+    if (typeof window.ppActionSpot === 'function') {
+      window.ppActionSpot('#ppPendingBody button', '🔑 Kod wygenerowany', 'W realnej sytuacji teraz przekazałbyś ten kod nowej osobie. Kliknij, żeby go skopiować i zobaczyć ekran logowania.');
+    }
   };
 
   window.ppDaOpenEntry = function(){
+    if (typeof window.ppActionSpotHide === 'function') window.ppActionSpotHide();
     try{ if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(code); }catch(e){}
     document.getElementById('ppDaStep2').style.display = '';
     document.getElementById('ppDaStep3').style.display = 'none';
@@ -10103,6 +10181,26 @@ function zglPlanZapisz(){
   window._ppAdminBoxShouldGreet = function(){ return !isRealAdmin() && !seen(); };
   window._ppAdminBoxRender = render;
 
+  window.ppGreetStart = function(afterDone){
+    window._ppAfterAuthFlow = afterDone || null;
+    if (typeof showScreen === 'function') showScreen('admin');
+    requestAnimationFrame(function(){
+      render();
+      requestAnimationFrame(function(){
+        if (typeof window.ppActionSpot !== 'function') return;
+        window.ppActionSpot('#ppPendingCard button',
+          '🆕 Nowe urządzenie prosi o dostęp',
+          'Tak to wygląda z perspektywy administratora — ktoś uruchomił apkę pierwszy raz na swoim telefonie. Kliknij podświetlony przycisk, żeby je zatwierdzić.',
+          function(){
+            window.ppActionSpotHide();
+            try{ localStorage.setItem(LS_SEEN,'1'); }catch(e){}
+            render();
+            if (typeof window._ppAfterAuthFlow === 'function') { var f = window._ppAfterAuthFlow; window._ppAfterAuthFlow = null; f(); }
+          });
+      });
+    });
+  };
+
   var _ss2 = window.showScreen;
   window.showScreen = function(n){
     var r = _ss2.apply(this, arguments);
@@ -10126,12 +10224,22 @@ function zglPlanZapisz(){
   var TOUR = [
     { screen:'nowy', sel:'#s-nowy .page-hd',
       title:'📋 Nowy protokół', text:'Tu serwisant na miejscu u klienta wypełnia protokół przeglądu: wybiera typ instalacji, odznacza checklistę, robi zdjęcia i podpisuje się na ekranie telefonu.' },
+    { screen:'nowy', sel:'[onclick="openAiNotatki()"]',
+      title:'🤖 Wypełnianie z notatek', text:'Serwisant może też nagrać głosową notatkę albo wkleić tekst z rozmowy z klientem, a AI samo rozpozna i uzupełni pola formularza — mniej pisania na miejscu.' },
+    { screen:'nowy', sel:'[onclick="qrSkanOtworz()"]',
+      title:'📷 Skanowanie kodu QR', text:'Skanuje kod QR naklejony na urządzeniu (gaśnicy, centrali itd.) i od razu otwiera protokół dla właściwego obiektu — bez ręcznego wyszukiwania.' },
     { screen:'historia', sel:'#s-historia .page-hd',
       title:'🗂️ Historia i edycja', text:'Każdy wysłany protokół trafia tutaj. Stąd generujesz gotowy PDF, wysyłasz protokół na maila jako plik Excel, a upoważniona osoba może go też poprawić.' },
+    { screen:'historia', sel:'[onclick="exportAllToExcel()"]',
+      title:'📊 Eksport zbiorczy', text:'Jednym kliknięciem eksportujesz wszystkie protokoły z historii do jednego pliku Excel — gotowe zestawienie dla klienta albo do własnej dokumentacji.' },
+    { screen:'panel', sel:'#pf-all',
+      title:'📊 Panel obiektów', text:'Panel pokazuje wszystkie obsługiwane obiekty na jednym ekranie — statusy przeglądów, zbliżające się terminy. Tymi przyciskami filtrujesz po typie instalacji i wyniku przeglądu.' },
     { screen:'panel', sel:'#panelBiuroBtn',
-      title:'📊 Panel obiektów', text:'Panel pokazuje wszystkie obsługiwane obiekty na jednym ekranie — statusy przeglądów, zbliżające się terminy, filtrowanie po typie instalacji i wyniku. Przyciskiem BIURO przechodzi się dalej.' },
+      title:'🏢 Przejście do Biura', text:'Przyciskiem BIURO przechodzi się do modułu zarządzania klientem.' },
     { screen:'biuro', sel:'#biuroZglBtn',
       title:'🚨 Zgłoszenia awarii', text:'Zgłoszenia wysłane przez klientów trafiają właśnie tutaj — z podziałem na Nowe / W realizacji / Zamknięte, historią każdej sprawy i możliwością przypisania do harmonogramu.' },
+    { screen:'zgl', sel:'#zglTabs',
+      title:'🚨 Lista zgłoszeń', text:'Tak wygląda sama lista zgłoszeń — zakładkami przełączasz się między Nowymi, będącymi W realizacji i już Zamkniętymi sprawami, albo szukasz konkretnego zgłoszenia po numerze.' },
     { screen:'biuro', sel:'#biuroPlanerBtn',
       title:'📅 Harmonogram', text:'Stąd otwiera się planer wizyt serwisowych — widok dnia z przypisanymi obiektami i osobami z zespołu.' },
     { screen:'planer', sel:'#planerDateLabel',
@@ -10246,9 +10354,8 @@ function zglPlanZapisz(){
 
   window.addEventListener('load', function(){
     setTimeout(function(){
-      if (typeof window._ppAdminBoxShouldGreet === 'function' && window._ppAdminBoxShouldGreet()) {
-        window._ppAfterAuthFlow = maybeShowWelcome;
-        if (typeof showScreen === 'function') showScreen('admin');
+      if (typeof window._ppAdminBoxShouldGreet === 'function' && window._ppAdminBoxShouldGreet() && typeof window.ppGreetStart === 'function') {
+        window.ppGreetStart(maybeShowWelcome);
       } else {
         maybeShowWelcome();
       }
