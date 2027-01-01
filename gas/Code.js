@@ -574,6 +574,7 @@ function doGet(e) {
     if (params && params.ai==="1") return handleAiProxy(params);
 
     if (params && params.podpisy) { return jsonpResp(params.callback, _podpisOdczyt(params.podpisy)); }
+    if (params && params.zdjecia) { return jsonpResp(params.callback, _fotoOdczyt(params.zdjecia)); }
 
     if (dataStr) {
       const data = JSON.parse(dataStr);
@@ -733,6 +734,7 @@ function doPost(e) {
     }
     appendProtocol(ss, data.typ||"Inne", data);
     _podpisZapisz(ss, data);
+    _fotoZapisz(data);
     _lstBust();
     return jsonResp({status:"ok",viewUrl:"https://docs.google.com/spreadsheets/d/"+ss.getId()+"/edit"});
   } catch(err) {
@@ -796,6 +798,45 @@ function _podpisOdczyt(uid){
       const it=f.getFilesByName(_podpisNazwa(uid,x[0])); if(!it.hasNext()) return;
       out[x[1]]="data:image/png;base64,"+Utilities.base64Encode(it.next().getBlob().getBytes());
     });
+  }catch(e){ out.status="error"; out.message=String(e); }
+  return out;
+}
+
+// ── ZDJĘCIA Z PRZEGLĄDU: JPG w folderze Drive (po uid), bez podglądu w arkuszu (tylko PDF/aplikacja) ──
+const ZDJECIA_FOLDER="demoapp_Zdjecia";
+function _fotoFolder(){ const it=DriveApp.getFoldersByName(ZDJECIA_FOLDER); return it.hasNext()?it.next():DriveApp.createFolder(ZDJECIA_FOLDER); }
+function _fotoNazwa(uid,i){ return "foto_"+String(uid).replace(/[^\w-]/g,"")+"_"+i+".jpg"; }
+function _fotoZapisz(data){
+  const uid=String((data&&data.uid)||"").trim();
+  const arr=(data&&data.photos)||[];
+  if(!uid || !arr.length) return 0;
+  try{
+    const f=_fotoFolder();
+    // usuń ewentualne stare zdjęcia tego protokołu (ponowna wysyłka / edycja)
+    const prefix="foto_"+uid.replace(/[^\w-]/g,"")+"_";
+    const it=f.getFiles();
+    while(it.hasNext()){ const of=it.next(); if(of.getName().indexOf(prefix)===0) of.setTrashed(true); }
+    let n=0;
+    arr.forEach(function(d,i){
+      const s=String(d||""); const idx=s.indexOf("base64,"); if(idx<0) return;
+      const b=s.slice(idx+7);
+      if(b.length>8000000) return;               // bezpiecznik: pomiń nietypowo duże zdjęcie (>~6 MB)
+      if(!/^[A-Za-z0-9+\/=]+$/.test(b)) return;   // bezpiecznik: niepoprawne dane base64
+      f.createFile(Utilities.newBlob(Utilities.base64Decode(b),"image/jpeg",_fotoNazwa(uid,i)));
+      n++;
+    });
+    return n;
+  }catch(e){ Logger.log("zdjęcia: "+e); return 0; }
+}
+function _fotoOdczyt(uid){
+  const out={status:"ok",photos:[]}; uid=String(uid||"").trim(); if(!uid) return out;
+  try{
+    const f=_fotoFolder();
+    const prefix="foto_"+uid.replace(/[^\w-]/g,"")+"_";
+    const it=f.getFiles(); const found=[];
+    while(it.hasNext()){ const of=it.next(); if(of.getName().indexOf(prefix)===0) found.push(of); }
+    found.sort(function(a,b){ return a.getName()<b.getName()?-1:1; });
+    found.forEach(function(of){ out.photos.push("data:image/jpeg;base64,"+Utilities.base64Encode(of.getBlob().getBytes())); });
   }catch(e){ out.status="error"; out.message=String(e); }
   return out;
 }

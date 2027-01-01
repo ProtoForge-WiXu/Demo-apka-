@@ -2774,7 +2774,7 @@ async function ponowWysylke(id) {
   if (typeof authPreSend === 'function') { const ok = await authPreSend(); if (!ok) { toast('🔒 Brak autoryzacji — nie wysłano.', 1); return; } }
   toast('📤 Wysyłam ponownie...');
   try {
-    const dSend = Object.assign({}, d, { photos: [] }); delete dSend._niepotw;
+    const dSend = Object.assign({}, d, { photos: (d.photos||[]).slice(0,20) }); delete dSend._niepotw;
     if (dSend.dsgDetektory && Array.isArray(dSend.dsgDetektory)) dSend.dsgDetektory = JSON.stringify(dSend.dsgDetektory);
     if (dSend.tabPoz && Array.isArray(dSend.tabPoz)) dSend.tabPoz = JSON.stringify(dSend.tabPoz);
     await fetch(url, { method:'POST', mode:'no-cors', headers:{ 'Content-Type':'text/plain' }, body: JSON.stringify(dSend) });
@@ -2801,7 +2801,7 @@ async function zapiszIPrzeslij() {
   toast('📤 Wysyłanie na Google Drive...');
   try {
     d.uid = d.uid || ppUid();           // stały identyfikator: ta sama wysyłka dwa razy nie robi dubla w arkuszu
-    const dSend = {...d, photos:[]};
+    const dSend = {...d, photos:(d.photos||[]).slice(0,20)};
     // dsgDetektory serializujemy do JSON stringa żeby GAS nie dostał [object Object]
     if (dSend.dsgDetektory && Array.isArray(dSend.dsgDetektory)) {
       dSend.dsgDetektory = JSON.stringify(dSend.dsgDetektory);
@@ -4665,14 +4665,48 @@ function handlePhotos(input) {
   if (!files.length) return;
 
   files.forEach(file => {
-    const reader = new FileReader();
-    reader.onload = e => {
-      photos.push({ name: file.name, data: e.target.result });
+    _compressPhoto(file).then(dataUrl => {
+      photos.push({ name: file.name, data: dataUrl });
       renderPhotos();
-    };
-    reader.readAsDataURL(file);
+    }).catch(() => {
+      // awaryjnie: jeśli kompresja się nie uda (np. plik nie jest obrazem), wczytaj jak było
+      const reader = new FileReader();
+      reader.onload = e => { photos.push({ name: file.name, data: e.target.result }); renderPhotos(); };
+      reader.readAsDataURL(file);
+    });
   });
   input.value = ''; // reset żeby można dodać te same zdjęcia ponownie
+}
+
+// Zmniejsza zdjęcie z aparatu (często kilka MB) do rozsądnego rozmiaru przed
+// zapisem — bez tego kilka zdjęć potrafiło wypełnić limit localStorage na
+// telefonie i/albo zrobić z wysyłki zbyt duży pakiet danych.
+function _compressPhoto(file, maxSide, quality) {
+  maxSide = maxSide || 1600; quality = quality || 0.72;
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = e => {
+      const img = new Image();
+      img.onload = () => {
+        let w = img.width, h = img.height;
+        if (w > maxSide || h > maxSide) {
+          const k = maxSide / Math.max(w, h);
+          w = Math.round(w * k); h = Math.round(h * k);
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = w; canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) { reject(new Error('brak canvas')); return; }
+        ctx.drawImage(img, 0, 0, w, h);
+        try { resolve(canvas.toDataURL('image/jpeg', quality)); }
+        catch(e2) { reject(e2); }
+      };
+      img.onerror = reject;
+      img.src = e.target.result;
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
 }
 
 function renderPhotos() {
@@ -7210,6 +7244,12 @@ function _generatePDFFromProto(p) {
     });
     return;
   }
+  if (!p._fotoProba && !(p.photos && p.photos.length) && p.uid && localStorage.getItem('serverUrl')) {   // brak lokalnych zdjęć (inny telefon / wyczyszczona pamięć): sprawdź, czy serwer ma
+    fotoPobierz(p.uid).then(function(r) {
+      _generatePDFFromProto(Object.assign({}, p, { _fotoProba: 1, photos: (r && r.photos) || p.photos || [] }));
+    });
+    return;
+  }
   if (isTabTyp(p.typ)) {   // rozpiska gaśnic/hydrantów: własny układ, bez okna wyboru terminu
     toast('Przygotowywanie PDF...');
     loadJsPDF(function(err) {
@@ -8074,6 +8114,26 @@ function _doGeneratePDF(p) {
     sekcja('Uwagi do inwestora', p.uwagi);
   }
   // INFO DO KOLEJNEGO SERWISU - celowo pominiete (nie dla klienta)
+
+  // Zdjęcia z przeglądu
+  if (p.photos && p.photos.length) {
+    checkY(20); y += 2;
+    sectionHead('ZDJĘCIA Z PRZEGLĄDU (' + p.photos.length + ')');
+    y += 2;
+    var _phCols = 3, _phGap = 4, _phW = (TW - _phGap * (_phCols - 1)) / _phCols, _phH = _phW * 0.75;
+    p.photos.forEach(function(ph, i) {
+      var col = i % _phCols;
+      if (col === 0) checkY(_phH + 4);
+      var px = ML + col * (_phW + _phGap);
+      try {
+        var fmt = /^data:image\/png/i.test(ph) ? 'PNG' : 'JPEG';
+        doc.addImage(ph, fmt, px, y, _phW, _phH);
+        doc.setDrawColor(210,210,210); doc.setLineWidth(0.2); doc.rect(px, y, _phW, _phH);
+      } catch(e) { /* pomiń uszkodzone/nieobsługiwane zdjęcie, reszta dokumentu leci dalej */ }
+      if (col === _phCols - 1 || i === p.photos.length - 1) y += _phH + _phGap;
+    });
+    y += 2;
+  }
 
   // Podpisy odręczne (tylko gdy złożone; DSG ma własny podpis wyżej)
   if (p.typ !== 'DSG' && (p.podpisSerwisanta || p.podpisKlienta)) {
@@ -9395,6 +9455,19 @@ function sigPobierz(uid) {
     sc.onerror = function() { delete window[cb]; fin(null); };
     sc.src = url + '?podpisy=' + encodeURIComponent(uid) + '&callback=' + cb;
     document.head.appendChild(sc); setTimeout(function() { fin(null); }, 8000);
+  });
+}
+// jak sigPobierz, ale dla zdjęć z przeglądu (gdy protokół ogląda się na innym
+// telefonie niż ten, który go wysłał — zdjęcia zostały na serwerze, nie w localStorage)
+function fotoPobierz(uid) {
+  return new Promise(function(resolve) {
+    const url = localStorage.getItem('serverUrl'); if (!url || !uid) { resolve(null); return; }
+    const cb = 'cb_fot_' + Date.now() + '_' + Math.floor(Math.random() * 1e6), sc = document.createElement('script'); let done = false;
+    const fin = function(v) { if (done) return; done = true; resolve(v); };
+    window[cb] = function(r) { delete window[cb]; try { sc.remove(); } catch(e) {} fin(r && r.status === 'ok' ? r : null); };
+    sc.onerror = function() { delete window[cb]; fin(null); };
+    sc.src = url + '?zdjecia=' + encodeURIComponent(uid) + '&callback=' + cb;
+    document.head.appendChild(sc); setTimeout(function() { fin(null); }, 12000);
   });
 }
 // rysuje podpis w PDF: wyśrodkowany w [cx±maxW/2], dolną krawędzią na yBottom
