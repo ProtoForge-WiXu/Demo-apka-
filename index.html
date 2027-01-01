@@ -413,6 +413,7 @@ html,body{height:100%;overflow:hidden;font-family:'Barlow',sans-serif;background
 .pp-role-btn{background:var(--surface2);border:1px solid var(--border);border-radius:20px;color:var(--muted);font-size:12px;font-weight:700;padding:7px 14px;cursor:pointer;white-space:nowrap;font-family:'Barlow',sans-serif}
 .pp-role-btn.active{background:var(--red);border-color:var(--red);color:#fff}
 
+
 /* SERVER SCREEN */
 .info-box{background:var(--dark);border:1px solid var(--border);border-radius:8px;padding:12px 14px;margin-top:12px;}
 .info-box code{font-size:11px;color:var(--muted);line-height:1.8;white-space:pre-wrap;display:block;}
@@ -687,7 +688,7 @@ html,body{height:100%;overflow:hidden;font-family:'Barlow',sans-serif;background
         </div>
         <div class="field">
           <label>🏢 Adnotacje do biura</label>
-          <textarea id="adnotacjeBiuro" placeholder="Informacje wewnętrzne dla biura / Martyny..."></textarea>
+          <textarea id="adnotacjeBiuro" placeholder="Informacje wewnętrzne dla biura..."></textarea>
         </div>
         <div class="field">
           <label>🔧 Informacja do kolejnego serwisu</label>
@@ -1186,7 +1187,7 @@ Content-Type: application/json
     </button>
   </nav>
 
-  <!-- DEMO: EKRAN POWITALNY -->
+<!-- DEMO: EKRAN POWITALNY -->
   <div class="modal-overlay" id="ppWelcomeModal">
     <div class="modal">
       <div class="pp-welcome-icon">🧯</div>
@@ -1233,6 +1234,8 @@ Content-Type: application/json
 
   <!-- DEMO: PRZYCISK PRZEWODNIKA -->
   <button class="pp-tour-fab" id="ppTourFab" onclick="ppTourStart()">🎓 Przewodnik</button>
+
+
 
 </div><!-- /app -->
 
@@ -9640,7 +9643,7 @@ function sigPdf(doc, data, cx, yBottom, maxW, maxH, left) {
     var typ=p.typ, tab=(typ==='GASN'||typ==='HYDR'), sh=new Sheet();
     var of=(typeof ofDane==='function')?ofDane(p):{nazwa:'',adres:'',jest:false};
     sh.title(TYTUL[typ]||'PROTOKÓŁ PRZEGLĄDU INSTALACJI PRZECIWPOŻAROWEJ');
-    sh.sub('Profi-Poż  |  www.profi-poz.pl'+(p.nr?'  |  Nr protokołu: '+p.nr:''));
+    sh.sub('Twoja Firma Sp. z o.o.  |  twojafirma.pl'+(p.nr?'  |  Nr protokołu: '+p.nr:''));
     sh.gap();
     sh.sect('DANE PROTOKOŁU');
     sh.kv2('Nr protokołu',p.nr,'Data przeglądu',p.data);
@@ -10023,7 +10026,6 @@ function zglPlanZapisz(){
   var _sb=window.showScreen;
   window.showScreen=function(name){ var r=_sb.apply(this,arguments); if(name==='biuro'){ _zglCacheLoad(); zglBadge(); _zglJp({getZgloszenia:'1'},12000).then(function(x){ if(x&&x.ok&&Array.isArray(x.zgloszenia)){ _zglDane=x.zgloszenia; try{localStorage.setItem(_zglSK,JSON.stringify(_zglDane));}catch(e){} zglBadge(); } }); } return r; };
 })();
-
 // =====================================================================
 // DEMO: PRZEŁĄCZNIK PODGLĄDU PROFILU (admin / biuro / serwisant)
 // Nie dotyka prawdziwego serwera ani localStorage — tylko window._auth
@@ -10423,6 +10425,7 @@ function zglPlanZapisz(){
     }, 500);
   });
 })();
+
 </script>
 
 </body>
