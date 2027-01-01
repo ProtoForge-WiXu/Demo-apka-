@@ -3461,7 +3461,7 @@ var XM = (function(){
     var typ=p.typ, tab=(typ==='GASN'||typ==='HYDR'), sh=new Sheet();
     var of=(ctx&&ctx.of)||{nazwa:'',adres:'',jest:false};
     sh.title(TYTUL[typ]||'PROTOKÓŁ PRZEGLĄDU INSTALACJI PRZECIWPOŻAROWEJ');
-    sh.sub('Profi-Poż  |  www.profi-poz.pl  |  wysłano z aplikacji: '+(p.wyslano||'-'));
+    sh.sub('Twoja Firma Sp. z o.o.  |  www.twojafirma.pl  |  wysłano z aplikacji: '+(p.wyslano||'-'));
     sh.gap();
     sh.sect('DANE PROTOKOŁU');
     sh.kv2('Zapisano w bazie',p.wyslano,'Data przeglądu',p.data);
@@ -3608,7 +3608,7 @@ function _xmWyslij(ss,p){
   const blob=XM.build(p,{of:of,items:_xmItems(p)},nazwaPliku);
   const nazwa=(of.nazwa||p.obiekt||"-");
   const html='<div style="font-family:Arial,sans-serif;font-size:14px;line-height:1.5">'
-    +'<p>W załączeniu protokół w formacie Excel (wysłany z aplikacji Profi-Poż ok. 2 godziny temu).</p>'
+    +'<p>W załączeniu protokół w formacie Excel (wysłany z aplikacji Twoja Firma Sp. z o.o. ok. 2 godziny temu).</p>'
     +'<table style="border-collapse:collapse;font-size:14px">'
     +'<tr><td style="padding:3px 12px 3px 0;color:#666">Obiekt</td><td><b>'+nazwa+'</b></td></tr>'
     +'<tr><td style="padding:3px 12px 3px 0;color:#666">Typ / rodzaj</td><td>'+(p.typ||"-")+" / "+(p.rodzaj||"-")+'</td></tr>'
