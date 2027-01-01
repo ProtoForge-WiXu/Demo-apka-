@@ -414,6 +414,50 @@
   .alert-info { background: rgba(52,152,219,0.1); border: 1px solid rgba(52,152,219,0.25); color: #7ec8e3; }
   .alert-success { background: rgba(46,204,113,0.1); border: 1px solid rgba(46,204,113,0.25); color: var(--success); }
 
+  /* PODGLĄD MAILA (PRZYKŁAD) */
+  .email-demo-label {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 13px; color: #7ec8e3; margin: 22px 0 8px;
+  }
+  .email-demo-label .badge {
+    background: rgba(52,152,219,0.18); color: #7ec8e3;
+    border: 1px solid rgba(52,152,219,0.35);
+    font-size: 10px; font-weight: 700; letter-spacing: .04em;
+    padding: 2px 8px; border-radius: 20px; text-transform: uppercase;
+  }
+  .email-preview {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 16px;
+  }
+  .email-preview-hd {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 14px;
+  }
+  .email-preview-hd .row {
+    display: flex; gap: 8px; font-size: 12.5px; line-height: 1.7;
+  }
+  .email-preview-hd .row .k { color: var(--muted); min-width: 42px; flex-shrink: 0; }
+  .email-preview-hd .row .v { color: var(--text); word-break: break-word; }
+  .email-preview-subj {
+    font-size: 14px; font-weight: 700; margin-top: 4px;
+  }
+  .email-preview-body { padding: 14px; font-size: 13.5px; line-height: 1.6; }
+  .email-preview-body .ep-row { display: flex; gap: 6px; margin-bottom: 4px; }
+  .email-preview-body .ep-row .k { color: var(--muted); min-width: 110px; flex-shrink: 0; }
+  .email-preview-body .ep-row .v { color: var(--text); font-weight: 600; }
+  .email-preview-body .ep-desc {
+    margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border);
+    color: var(--text); white-space: pre-wrap;
+  }
+  .email-preview-foot {
+    border-top: 1px solid var(--border);
+    padding: 10px 14px; font-size: 11.5px; color: var(--muted);
+  }
+
   /* SUCCESS SCREEN */
   .success-icon {
     width: 80px; height: 80px;
@@ -718,6 +762,27 @@
       <div style="font-size:13px;color:var(--muted);margin-bottom:4px">Zgłoszono przez</div>
       <div id="successContact" style="font-weight:600;margin-bottom:4px"></div>
       <div id="successTime" style="font-size:12px;color:var(--muted)"></div>
+    </div>
+
+    <div class="email-demo-label">
+      <span class="badge">Przykład</span>
+      <span>Tak wygląda powiadomienie, które dostaje serwis na maila</span>
+    </div>
+    <div class="email-preview">
+      <div class="email-preview-hd">
+        <div class="row"><span class="k">Od:</span><span class="v">Zgłoszenia — Twoja Firma &lt;zgloszenia@twojafirma.pl&gt;</span></div>
+        <div class="row"><span class="k">Do:</span><span class="v">serwis@twojafirma.pl</span></div>
+        <div class="email-preview-subj" id="epSubject">🚨 Nowe zgłoszenie ZGL-0000</div>
+      </div>
+      <div class="email-preview-body">
+        <div class="ep-row"><span class="k">Obiekt:</span><span class="v" id="epObj"></span></div>
+        <div class="ep-row"><span class="k">Instalacja:</span><span class="v" id="epInst"></span></div>
+        <div class="ep-row"><span class="k">Priorytet:</span><span class="v" id="epPrio"></span></div>
+        <div class="ep-row"><span class="k">Zgłaszający:</span><span class="v" id="epContact"></span></div>
+        <div class="ep-row"><span class="k">Zdjęcia:</span><span class="v" id="epPhotos"></span></div>
+        <div class="ep-desc" id="epDesc"></div>
+      </div>
+      <div class="email-preview-foot">Wygenerowano automatycznie przez system zgłoszeń — odpowiedz na to zgłoszenie bezpośrednio do klienta.</div>
     </div>
 
     <button class="btn-primary" onclick="resetForm()">NOWE ZGŁOSZENIE</button>
@@ -1070,6 +1135,7 @@ async function sendReport() {
       document.getElementById('successTime').textContent =
         now.toLocaleDateString('pl-PL', { day:'2-digit', month:'long', year:'numeric',
           hour:'2-digit', minute:'2-digit' });
+      fillEmailPreview(ticketNum);
       setStepState(5);
       showScreen('screenSuccess');
     } else {
@@ -1081,6 +1147,17 @@ async function sendReport() {
 
   btn.disabled = false;
   btn.innerHTML = '🚀 WYŚLIJ ZGŁOSZENIE';
+}
+
+function fillEmailPreview(ticketNum) {
+  document.getElementById('epSubject').textContent = `🚨 Nowe zgłoszenie ${ticketNum} — ${state.objectData.nazwa}`;
+  document.getElementById('epObj').textContent = `${state.objectData.nazwa} (${state.objectData.adres})`;
+  document.getElementById('epInst').textContent = state.instType;
+  document.getElementById('epPrio').textContent = state.priorityLabel;
+  document.getElementById('epContact').textContent = `${state.contactName} • ${state.contactPhone}`;
+  document.getElementById('epPhotos').textContent =
+    state.photos.length ? `${state.photos.length} zdjęcie(a) w załączniku` : 'brak';
+  document.getElementById('epDesc').textContent = state.desc || '(brak opisu)';
 }
 
 function generateTicket() {
