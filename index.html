@@ -748,8 +748,14 @@ html,body{height:100%;overflow:hidden;font-family:'Barlow',sans-serif;background
         </div>
       </div>
 
-      <!-- 📷 Zdjęcia - ukryte, do wdrożenia w przyszłości -->
-      <div id="photoPreview" style="display:none"></div>
+      <!-- 📷 Zdjęcia z przeglądu -->
+      <div class="field">
+        <label>Zdjęcia z przeglądu</label>
+        <button type="button" class="btn btn-ghost" id="photoLabel" onclick="document.getElementById('photoInput').click()" style="width:100%">
+          <span style="font-size:24px">📷</span> Kliknij aby dodać zdjęcia
+        </button>
+        <div id="photoPreview" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px"></div>
+      </div>
       <input type="file" id="photoInput" accept="image/*" multiple style="display:none" onchange="handlePhotos(this)">
 
       <div style="padding:0 0 4px;display:none">
