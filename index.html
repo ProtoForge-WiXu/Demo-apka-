@@ -354,6 +354,29 @@ html,body{height:100%;overflow:hidden;font-family:'Barlow',sans-serif;background
 .pp-welcome-txt b{color:var(--red2)}
 .pp-welcome-btns{display:flex;flex-direction:column;gap:10px}
 
+#ppDemoAuth .modal{max-width:400px;margin:0 auto;border-radius:18px}
+.pp-da-badge{
+  display:block;width:fit-content;margin:0 auto 14px;background:var(--red);color:#fff;
+  font-size:11px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;padding:4px 12px;border-radius:20px;
+}
+.pp-da-icon{font-size:38px;text-align:center;margin-bottom:4px}
+.pp-da-title{font-family:'Barlow Condensed',sans-serif;font-size:22px;font-weight:800;text-align:center;margin-bottom:10px}
+.pp-da-txt{font-size:13.5px;line-height:1.6;color:var(--text);margin-bottom:14px;text-align:center}
+.pp-da-code{
+  font-family:monospace;font-size:30px;font-weight:800;letter-spacing:4px;text-align:center;
+  background:var(--dark);border:1px dashed var(--border);border-radius:12px;padding:14px 8px;margin-bottom:14px;
+}
+.pp-da-input{
+  width:100%;box-sizing:border-box;background:var(--dark);border:1px solid var(--border);border-radius:12px;
+  color:var(--text);font-family:monospace;font-size:26px;font-weight:700;letter-spacing:4px;text-align:center;
+  padding:12px 8px;outline:none;margin-bottom:10px;
+}
+.pp-da-err{color:#e74c3c;font-size:12.5px;text-align:center;min-height:16px;margin-bottom:8px}
+.pp-da-btn{display:block;width:100%;border:none;border-radius:10px;font-weight:800;font-size:14px;padding:13px;cursor:pointer;font-family:'Barlow',sans-serif;margin-bottom:8px}
+.pp-da-btn.red{background:var(--red);color:#fff}
+.pp-da-btn.ghost{background:var(--surface2);color:var(--text);border:1px solid var(--border)}
+.pp-da-foot{font-size:11px;color:var(--muted);text-align:center;margin-top:6px;line-height:1.5}
+
 .pp-tour-mask{position:fixed;inset:0;z-index:5000;background:transparent;pointer-events:auto}
 .pp-tour-ring{
   position:fixed;z-index:5001;border-radius:14px;pointer-events:none;
@@ -1165,6 +1188,44 @@ Content-Type: application/json
       <div class="pp-welcome-btns">
         <button class="btn btn-red" style="margin:0" onclick="ppWelcomeClose();ppTourStart()">🎬 Tak, oprowadźcie mnie</button>
         <button class="btn btn-ghost" style="margin:0" onclick="ppWelcomeClose()">Nie, chcę sam pozwiedzać</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- DEMO: SYMULACJA KODU AUTORYZACJI URZĄDZENIA -->
+  <div class="modal-overlay" id="ppDemoAuth">
+    <div class="modal">
+      <div id="ppDaStep1">
+        <div class="pp-da-icon">🔑</div>
+        <div class="pp-da-badge">Tylko w demo</div>
+        <div class="pp-da-title">System autoryzacji urządzeń</div>
+        <div class="pp-da-txt">
+          W prawdziwej aplikacji administrator nadaje każdemu pracownikowi jednorazowy kod —
+          dzięki temu wiadomo, kto i kiedy wypełnił albo zmienił protokół.<br><br>
+          Żebyś zobaczył, jak to wygląda, wygenerowaliśmy taki kod dla Ciebie:
+        </div>
+        <div class="pp-da-code" id="ppDaCode">----_----</div>
+        <button class="pp-da-btn red" onclick="ppDaCopy()">📋 Kopiuj kod i przejdź dalej</button>
+        <div class="pp-da-foot">To tylko symulacja na potrzeby demo — żaden kod nie jest wysyłany ani zapisywany na serwerze.</div>
+      </div>
+      <div id="ppDaStep2" style="display:none">
+        <div class="pp-da-icon">🔐</div>
+        <div class="pp-da-title">Wpisz skopiowany kod</div>
+        <div class="pp-da-txt">Tak wygląda ekran, który widzi nowy pracownik przy pierwszym uruchomieniu aplikacji na swoim telefonie.</div>
+        <input type="text" id="ppDaInput" class="pp-da-input" maxlength="9" placeholder="XXXX-XXXX" autocapitalize="characters" autocomplete="off" spellcheck="false">
+        <div class="pp-da-err" id="ppDaErr"></div>
+        <button class="pp-da-btn ghost" onclick="ppDaPaste()">📋 Wklej ze schowka</button>
+        <button class="pp-da-btn red" onclick="ppDaSubmit()">Zatwierdź</button>
+      </div>
+      <div id="ppDaStep3" style="display:none">
+        <div class="pp-da-icon">✅</div>
+        <div class="pp-da-title">Gotowe!</div>
+        <div class="pp-da-txt">
+          W realnej aplikacji to administrator decyduje, jaką rolę dostaje dana osoba
+          (serwisant / biuro / administrator) — i dokładnie takie uprawnienia ona widzi.<br><br>
+          W tym demie masz od razu <b>pełny dostęp administratora</b>, żebyś mógł przetestować wszystkie funkcje.
+        </div>
+        <button class="pp-da-btn red" onclick="ppDaFinish()">Super, zaczynam 🚀</button>
       </div>
     </div>
   </div>
@@ -9963,6 +10024,84 @@ function zglPlanZapisz(){
 })();
 
 // =====================================================================
+// DEMO: SYMULACJA KODU AUTORYZACJI URZĄDZENIA (tylko wersja pokazowa)
+// Czysto lokalna symulacja — nic nie jest wysyłane ani sprawdzane na serwerze.
+// =====================================================================
+(function(){
+  var LS_SEEN = 'pp_demo_authflow_seen_v1';
+  var code = '';
+
+  function genCode(){
+    var chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789', s='';
+    for (var i=0;i<8;i++) s += chars[Math.floor(Math.random()*chars.length)];
+    return s.slice(0,4)+'-'+s.slice(4);
+  }
+
+  function shouldRun(){
+    if (typeof window._auth !== 'undefined' && window._auth && window._auth.ok) return false; // już realnie zalogowany
+    var seen; try{ seen = localStorage.getItem(LS_SEEN); }catch(e){ seen = '1'; }
+    return !seen;
+  }
+
+  window.ppDaStart = function(onDone){
+    window._ppDaOnDone = onDone || null;
+    code = genCode();
+    var codeEl = document.getElementById('ppDaCode'); if (codeEl) codeEl.textContent = code;
+    document.getElementById('ppDaStep1').style.display = '';
+    document.getElementById('ppDaStep2').style.display = 'none';
+    document.getElementById('ppDaStep3').style.display = 'none';
+    var inp = document.getElementById('ppDaInput'); if (inp) inp.value = '';
+    var err = document.getElementById('ppDaErr'); if (err) err.textContent = '';
+    var m = document.getElementById('ppDemoAuth'); if (m) m.classList.add('open');
+  };
+
+  window.ppDaCopy = function(){
+    try{
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(code);
+    }catch(e){}
+    document.getElementById('ppDaStep1').style.display = 'none';
+    document.getElementById('ppDaStep2').style.display = '';
+    var inp = document.getElementById('ppDaInput');
+    if (inp) { inp.focus(); }
+  };
+
+  window.ppDaPaste = function(){
+    var inp = document.getElementById('ppDaInput');
+    if (navigator.clipboard && navigator.clipboard.readText) {
+      navigator.clipboard.readText().then(function(t){
+        if (inp) inp.value = String(t||'').toUpperCase().trim();
+        document.getElementById('ppDaErr').textContent = '';
+      }).catch(function(){
+        document.getElementById('ppDaErr').textContent = 'Nie można odczytać schowka — wklej kod ręcznie (przytrzymaj pole).';
+      });
+    } else {
+      document.getElementById('ppDaErr').textContent = 'Ta przeglądarka nie pozwala odczytać schowka — wklej kod ręcznie.';
+    }
+  };
+
+  window.ppDaSubmit = function(){
+    var inp = document.getElementById('ppDaInput');
+    var val = (inp ? inp.value : '').toUpperCase().trim();
+    if (val !== code) {
+      document.getElementById('ppDaErr').textContent = 'Kod się nie zgadza — sprawdź czy wkleiłeś właściwy.';
+      return;
+    }
+    document.getElementById('ppDaStep2').style.display = 'none';
+    document.getElementById('ppDaStep3').style.display = '';
+    var chip = document.getElementById('authChip');
+    if (chip) { chip.style.display = 'block'; chip.textContent = '👤 Administrator (demo)'; }
+  };
+
+  window.ppDaFinish = function(){
+    try{ localStorage.setItem(LS_SEEN,'1'); }catch(e){}
+    var m = document.getElementById('ppDemoAuth'); if (m) m.classList.remove('open');
+    if (typeof window._ppDaOnDone === 'function') { var f = window._ppDaOnDone; window._ppDaOnDone = null; f(); }
+  };
+
+  window._ppDaShouldRun = shouldRun;
+})();
+
+// =====================================================================
 // DEMO: EKRAN POWITALNY + PRZEWODNIK PO FUNKCJACH (tylko wersja pokazowa)
 // =====================================================================
 (function(){
@@ -10087,12 +10226,20 @@ function zglPlanZapisz(){
     var fab = document.getElementById('ppTourFab'); if (fab) fab.style.display='flex';
   };
 
+  function maybeShowWelcome(){
+    var seen; try{ seen = localStorage.getItem(LS_WELCOME); }catch(e){ seen = '1'; }
+    if (!seen) {
+      var m = document.getElementById('ppWelcomeModal');
+      if (m) m.classList.add('open');
+    }
+  }
+
   window.addEventListener('load', function(){
     setTimeout(function(){
-      var seen; try{ seen = localStorage.getItem(LS_WELCOME); }catch(e){ seen = '1'; }
-      if (!seen) {
-        var m = document.getElementById('ppWelcomeModal');
-        if (m) m.classList.add('open');
+      if (typeof window._ppDaShouldRun === 'function' && window._ppDaShouldRun() && typeof window.ppDaStart === 'function') {
+        window.ppDaStart(maybeShowWelcome);
+      } else {
+        maybeShowWelcome();
       }
     }, 500);
   });
